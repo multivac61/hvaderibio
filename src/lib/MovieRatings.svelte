@@ -18,19 +18,21 @@
 
   const { movie, desktop = false }: Props = $props();
   const labels = $derived(rating_labels(movie));
+  const round_one = (n: number) => Math.round(n * 10) / 10;
   // On desktop each rating follows the year, length and genres on one row.
   const groupClass = $derived(desktop ? `hidden items-center md:inline-flex ${META_SEPARATOR}` : "contents");
-  const linkClass = "-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 text-neutral-400 hover:text-white";
+  const linkClass =
+    "-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 text-neutral-400 tabular-nums transition-[color,scale] duration-150 ease-out hover:text-white active:scale-[0.97] active:text-white motion-reduce:active:scale-100";
 </script>
 
-{#if movie.imdb?.star}
+{#if movie.imdb?.star !== undefined}
   <span class={groupClass}>
     <a href={movie.imdb.link} target="_blank" rel="external noopener noreferrer" aria-label={labels.imdb} class={linkClass}>
-      <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 32" width="28" height="14" class="fill-[#F5C518]">
+      <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 32" width="28" height="14" class="shrink-0 fill-[#F5C518]">
         <rect rx="3" width="64" height="32" />
         <text x="32" y="22" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#000">IMDb</text>
       </svg>
-      <span>{movie.imdb.star}</span>
+      <span>{round_one(movie.imdb.star)}</span>
     </a>
   </span>
 {/if}
@@ -43,9 +45,9 @@
       rel="external noopener noreferrer"
       aria-label={labels.rotten_tomatoes}
       class={linkClass}>
-      <img src="/rotten-tomatoes.svg" alt="" width="14" height="14" />
+      <img src="/rotten-tomatoes.svg" alt="" width="14" height="14" class="shrink-0" />
       <span>{movie.rotten_tomatoes.score}%</span>
-      {#if !desktop && movie.rotten_tomatoes.audience_score}
+      {#if !desktop && movie.rotten_tomatoes.audience_score !== undefined}
         <span class="text-neutral-400">({movie.rotten_tomatoes.audience_score}%)</span>
       {/if}
     </a>
@@ -60,16 +62,16 @@
       rel="external noopener noreferrer"
       aria-label={labels.metacritic}
       class={linkClass}>
-      <img src="/metacritic.svg" alt="" width="14" height="14" />
+      <img src="/metacritic.svg" alt="" width="14" height="14" class="shrink-0" />
       <span>{movie.metacritic.score}</span>
-      {#if !desktop && movie.metacritic.user_score}
+      {#if !desktop && movie.metacritic.user_score !== undefined}
         <span class="text-neutral-400">({movie.metacritic.user_score})</span>
       {/if}
     </a>
   </span>
 {/if}
 
-{#if movie.letterboxd?.score}
+{#if movie.letterboxd?.score !== undefined}
   <span class={groupClass}>
     <a
       href={movie.letterboxd.url ?? `https://letterboxd.com/search/${encodeURIComponent(movie.title)}/`}
@@ -77,8 +79,8 @@
       rel="external noopener noreferrer"
       aria-label={labels.letterboxd}
       class={linkClass}>
-      <img src="/letterboxd.svg" alt="" width="14" height="14" />
-      <span>{movie.letterboxd.score}</span>
+      <img src="/letterboxd.svg" alt="" width="14" height="14" class="shrink-0" />
+      <span>{round_one(movie.letterboxd.score)}</span>
     </a>
   </span>
 {/if}

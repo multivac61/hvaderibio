@@ -22,6 +22,8 @@
 
   // Extract YouTube video ID from trailer URL
   const youtube_id = $derived(get_youtube_id(movie.trailer_url));
+  let failed_poster_id = $state<number | null>(null);
+  const poster_failed = $derived(failed_poster_id === movie.id);
 
   // Hydrate with the build's clock so SSR and client match, then switch to
   // the browser's clock on mount and on subsequent movie-to-movie navigations.
@@ -87,13 +89,14 @@
       href={resolve("/")}
       onclick={goBack}
       onkeydown={open_on_space}
-      class="relative -mx-2 mb-3 inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-sm text-neutral-400 transition-colors before:absolute before:-inset-2 hover:text-white md:mb-5">
+      class="relative -mx-2 mb-3 inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-sm text-neutral-400 transition-[color,scale] duration-150 ease-out before:absolute before:-inset-2 hover:text-white active:scale-[0.97] active:text-white motion-reduce:active:scale-100 md:mb-5">
       <svg aria-hidden="true" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
       </svg>
       Til baka
     </a>
-    <div class="grid gap-6 md:grid-cols-[320px_1fr] md:gap-8 lg:grid-cols-[400px_1fr] lg:gap-10 xl:grid-cols-[480px_1fr] xl:gap-12">
+    <div
+      class="grid gap-6 md:grid-cols-[320px_minmax(0,1fr)] md:gap-8 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[480px_minmax(0,1fr)] xl:gap-12">
       <!-- Poster (desktop) / Trailer (mobile if available) -->
       <div class="w-full md:mx-0">
         <!-- Mobile: Show trailer thumbnail if available, otherwise poster -->
@@ -116,7 +119,7 @@
               <div class="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors group-hover:bg-black/40">
                 <!-- Sinks when pressed, showing the tap landed while the YouTube app opens. -->
                 <div
-                  class="flex h-14 w-14 items-center justify-center rounded-full bg-white/90 transition-transform duration-150 ease-out group-hover:scale-110 group-active:scale-[0.97]">
+                  class="flex h-14 w-14 items-center justify-center rounded-full bg-white/90 transition-transform duration-150 ease-out group-hover:scale-110 group-active:scale-[0.97] motion-reduce:group-hover:scale-100 motion-reduce:group-active:scale-100">
                   <svg aria-hidden="true" class="ml-0.5 h-6 w-6 text-neutral-900" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M8 5v14l11-7z" />
                   </svg>
@@ -139,33 +142,46 @@
                 type="image/webp"
                 srcset={`/${movie.id}-360w.webp 360w, /${movie.id}.webp 720w, /${movie.id}-1080w.webp 1080w`}
                 sizes="(min-width: 1280px) 480px, (min-width: 1024px) 400px, (min-width: 768px) 320px, 100vw" />
-              <img
-                src={`/${movie.id}.webp`}
-                alt=""
-                width="720"
-                height="1080"
-                fetchpriority="high"
-                loading="eager"
-                decoding="async"
-                style:view-transition-name="poster-{movie.id}"
-                class="w-full rounded-md shadow-2xl" />
+              {#if poster_failed}
+                <div class="flex aspect-2/3 w-full items-center justify-center rounded-md bg-neutral-900 p-6 text-center shadow-2xl">
+                  <span class="line-clamp-4 text-lg font-medium wrap-anywhere text-neutral-300">{movie.title}</span>
+                </div>
+              {:else}
+                <img
+                  src={`/${movie.id}.webp`}
+                  alt=""
+                  width="720"
+                  height="1080"
+                  fetchpriority="high"
+                  loading="eager"
+                  decoding="async"
+                  onerror={() => (failed_poster_id = movie.id)}
+                  style:view-transition-name="poster-{movie.id}"
+                  class="aspect-2/3 w-full rounded-md object-cover shadow-2xl" />
+              {/if}
             </picture>
           </PosterTilt>
         </div>
       </div>
 
       <!-- Content -->
-      <div class="space-y-4">
+      <div class="min-w-0 space-y-4">
         <div>
-          <h1 class="text-2xl font-bold text-balance text-white md:text-3xl">{movie.title}</h1>
+          <h1 class="text-2xl font-bold text-balance wrap-anywhere text-white md:text-3xl">{movie.title}</h1>
 
           <!-- Meta info: year, duration, genres + ratings on desktop. Each
                item after the first draws a "·" in the gap to its left. Where
                the row wraps, that falls outside the row and is clipped, so no
                line starts or ends with a separator. -->
-          <div data-meta-row class="mt-1 -ml-1 flex flex-wrap items-center gap-x-5 gap-y-1 overflow-x-clip pl-1 text-sm text-neutral-400">
-            <span>{movie.release_year}</span>
-            <span class={META_SEPARATOR}>{movie.duration_in_mins} mín</span>
+          <div
+            data-meta-row
+            class="mt-1 -ml-1 flex flex-wrap items-center gap-x-5 gap-y-1 overflow-x-clip pl-1 text-sm text-neutral-400 tabular-nums">
+            {#if movie.release_year > 0}
+              <span>{movie.release_year}</span>
+            {/if}
+            {#if movie.duration_in_mins > 0}
+              <span class={META_SEPARATOR}>{movie.duration_in_mins} mín</span>
+            {/if}
             {#if movie.genres.length > 0}
               <span class={META_SEPARATOR}>{movie.genres.slice(0, 2).join(", ")}</span>
             {/if}
@@ -174,14 +190,16 @@
           </div>
 
           <!-- Ratings row - mobile only -->
-          {#if movie.imdb?.star || movie.rotten_tomatoes || movie.metacritic || movie.letterboxd?.score}
-            <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-400 md:hidden">
+          {#if movie.imdb?.star !== undefined || movie.rotten_tomatoes || movie.metacritic || movie.letterboxd?.score !== undefined}
+            <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-400 tabular-nums md:hidden">
               <MovieRatings {movie} />
             </div>
           {/if}
         </div>
 
-        <p class="text-sm leading-relaxed text-neutral-400 md:text-base">{movie.description}</p>
+        {#if movie.description.trim()}
+          <p class="text-sm leading-relaxed wrap-anywhere text-neutral-400 md:text-base">{movie.description}</p>
+        {/if}
 
         <!-- Trailer (desktop only - mobile shows in hero position) -->
         {#if youtube_id}
@@ -203,7 +221,7 @@
                 class="h-full w-full object-cover transition-opacity duration-200 ease-out data-loading:opacity-0" />
               <div class="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors group-hover:bg-black/40">
                 <div
-                  class="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 transition-transform duration-150 ease-out group-hover:scale-110 group-active:scale-[0.97]">
+                  class="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 transition-transform duration-150 ease-out group-hover:scale-110 group-active:scale-[0.97] motion-reduce:group-hover:scale-100 motion-reduce:group-active:scale-100">
                   <svg aria-hidden="true" class="ml-0.5 h-5 w-5 text-neutral-900" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M8 5v14l11-7z" />
                   </svg>

@@ -13,6 +13,15 @@
   const { cinema, showtimes }: Props = $props();
   const cinemaUrl = $derived(CINEMA_URLS[cinema]);
   const cinemaName = $derived(CINEMA_DISPLAY_NAMES[cinema] ?? cinema);
+
+  const badge_count = (s: Showtime) =>
+    Number(!!s.is_icelandic) +
+    Number(!!s.is_3d) +
+    Number(!!s.is_luxus) +
+    Number(!!s.is_vip) +
+    Number(!!s.is_atmos) +
+    Number(!!s.is_max) +
+    Number(!!s.is_flauel);
 </script>
 
 <div
@@ -24,11 +33,11 @@
         target="_blank"
         rel="external noopener noreferrer"
         aria-label={external_link_label(cinemaName)}
-        class="-mx-1.5 rounded-md px-1.5 py-0.5 text-sm font-semibold text-neutral-200 transition-colors hover:text-white md:text-base">
+        class="-mx-1.5 inline-block max-w-full rounded-md px-1.5 py-0.5 text-sm font-semibold wrap-anywhere text-neutral-200 transition-colors duration-150 ease-out hover:text-white active:text-white md:text-base">
         {cinemaName}
       </a>
     {:else}
-      <span class="text-sm font-semibold text-neutral-200 md:text-base">{cinemaName}</span>
+      <span class="inline-block max-w-full text-sm font-semibold wrap-anywhere text-neutral-200 md:text-base">{cinemaName}</span>
     {/if}
   </div>
 
@@ -41,12 +50,18 @@
         target="_blank"
         rel="external noopener noreferrer"
         aria-label={showtime_label(showtime)}
-        class="group/time relative inline-flex items-center rounded bg-neutral-800 px-2 py-1.5 text-sm text-neutral-400 tabular-nums transition-[background-color,color,scale] duration-150 ease-out before:absolute before:-inset-x-1 before:-inset-y-1.5 hover:bg-neutral-700 hover:text-white active:scale-[0.97]">
+        class="group/time relative inline-flex items-center justify-center rounded bg-neutral-800 px-2 py-1.5 text-sm text-neutral-400 tabular-nums transition-[background-color,color,scale] duration-150 ease-out before:absolute before:-inset-x-1 before:-inset-y-1.5 hover:z-10 hover:bg-neutral-700 hover:text-white active:scale-[0.97] motion-reduce:active:scale-100 {badge_count(
+          showtime
+        ) >= 4
+          ? 'min-w-28'
+          : badge_count(showtime) === 3
+            ? 'min-w-22'
+            : ''}">
         <ShowtimeBadges {showtime} />
         <span>{reykjavik_time(showtime.time)}</span>
         <span
           aria-hidden="true"
-          class="pointer-events-none absolute bottom-full left-1/2 mb-1.5 hidden origin-bottom -translate-x-1/2 scale-95 rounded bg-neutral-950/95 px-2 py-1 text-[10px] font-medium whitespace-nowrap text-neutral-300 opacity-0 shadow-lg transition-[opacity,scale] duration-150 ease-out group-hover/time:scale-100 group-hover/time:opacity-100 motion-reduce:scale-100 [@media(hover:hover)]:block">
+          class="pointer-events-none absolute bottom-full left-1/2 mb-1.5 hidden max-w-[min(18rem,calc(100vw-2rem))] origin-bottom -translate-x-1/2 scale-95 truncate rounded bg-neutral-950/95 px-2 py-1 text-[10px] font-medium whitespace-nowrap text-neutral-300 opacity-0 shadow-lg transition-[opacity,scale] duration-150 ease-out group-hover/time:scale-100 group-hover/time:opacity-100 motion-reduce:scale-100 [@media(hover:hover)_and_(pointer:fine)]:block">
           {showtime.hall ? `${showtime.hall} · ` : ""}Kaupa miða
         </span>
       </a>
