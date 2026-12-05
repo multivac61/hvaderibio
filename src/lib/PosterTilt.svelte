@@ -142,18 +142,12 @@
     background-color: transparent;
   }
 
-  /* Under the mouse it follows almost at once; only settling back is eased. */
-  :global(.poster-card:hover) .poster-tilt {
-    transition-duration: 60ms;
-  }
-
   .poster-tilt :global(img),
   .poster-glow,
   .poster-glare {
     transition:
       opacity 200ms var(--ease-out),
-      filter 150ms var(--ease-out),
-      box-shadow 150ms var(--ease-out);
+      filter 150ms var(--ease-out);
   }
 
   /* --glow runs from 0 (dark) to 1 (hovered). The image is only set once a
@@ -170,7 +164,6 @@
     background-image: var(--glow-image);
   }
 
-  :global(.poster-card:hover) .poster-tilt,
   :global(.poster-card:focus-visible) .poster-tilt {
     z-index: 20;
   }
@@ -199,6 +192,12 @@
   @media (hover: hover) and (pointer: fine) {
     :global(.poster-card:hover) {
       --lift: 1.03;
+    }
+
+    /* Under the mouse it follows almost at once; only settling back is eased. */
+    :global(.poster-card:hover) .poster-tilt {
+      z-index: 20;
+      transition-duration: 60ms;
     }
 
     :global(.poster-card:hover) .poster-tilt :global(img) {

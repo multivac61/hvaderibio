@@ -10,7 +10,7 @@
   // Links in a warm grey rather than white, which read cold against the
   // body text; they brighten under the pointer.
   const link_class =
-    "text-link text-stone-200 underline decoration-stone-500/60 underline-offset-4 transition-colors hover:text-white hover:decoration-stone-300";
+    "text-link text-stone-200 underline decoration-stone-500/60 underline-offset-4 transition-colors duration-150 ease-out hover:text-white hover:decoration-stone-300 active:text-white";
 
   // Newest first: the site as it is now, then back to where it began. Each
   // entry's text is a snippet, below, so a name in it can link.
@@ -60,17 +60,23 @@
   description="Hvað er í bíó? er ástríðuverkefni og opinn hugbúnaður, gert fyrir alla sem vilja sjá góðar bíómyndir."
   path="/um" />
 
+<svelte:head>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/space-grotesk-500-heading.woff2" crossorigin="anonymous" />
+</svelte:head>
+
 <article class="mx-auto max-w-2xl py-6 sm:py-12">
   <a
     href={resolve("/")}
-    class="relative -mx-2 mb-8 inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-neutral-400 transition-colors before:absolute before:-inset-2 hover:text-white">
+    class="relative -mx-2 mb-8 inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-neutral-400 transition-[color,scale] duration-150 ease-out before:absolute before:-inset-2 hover:text-white active:scale-[0.97] active:text-white motion-reduce:active:scale-100">
     <svg aria-hidden="true" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
       <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
     </svg>
     Dagskráin
   </a>
 
-  <h1 class="text-4xl tracking-tight text-white sm:text-5xl" style="font-family: 'Space Grotesk', sans-serif;">Hvað er í bíó?</h1>
+  <h1 class="text-4xl tracking-tight text-white sm:text-5xl" style="font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;">
+    Hvað er í bíó?
+  </h1>
   <p class="mt-5 text-lg text-pretty text-neutral-300">Fljótlegt yfirlit yfir bíódagskrá á öllu landinu.</p>
   <p class="mt-4 text-lg text-pretty text-neutral-300">
     {@render olafur()} heldur síðunni við: hún er ástríðuverkefni,
@@ -96,15 +102,3 @@
     {/each}
   </ol>
 </article>
-
-<style>
-  /* Subset by Google Fonts to "Hvað er í bíó?"; see static/fonts/OFL.txt. */
-  @font-face {
-    font-family: "Space Grotesk";
-    font-style: normal;
-    font-weight: 500;
-    font-display: swap;
-    src: url("/fonts/space-grotesk-500-heading.woff2") format("woff2");
-    unicode-range: U+20, U+3f, U+48, U+61-62, U+65, U+69, U+6f, U+72, U+76, U+e1, U+e9, U+ed, U+f0, U+f3, U+155, U+301;
-  }
-</style>

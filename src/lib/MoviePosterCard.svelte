@@ -16,6 +16,8 @@
 
   const { movie, index }: Props = $props();
 
+  let failed_id = $state<number | null>(null);
+  const failed = $derived(failed_id === movie.id);
   let touchStart: { x: number; y: number } | null = null;
 
   const handleTouchStart = (event: TouchEvent) => {
@@ -47,25 +49,32 @@
   ontouchend={handleTouchEnd}
   ontouchcancel={() => (touchStart = null)}
   class="movie-poster-card poster-card relative block aspect-2/3 w-full touch-manipulation overflow-visible rounded-lg"
-  style="touch-action: manipulation; user-select: none; -webkit-user-select: none;">
+  style="touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;">
   <PosterTilt id={movie.id}>
     <!-- Posters further down wait in the dark box until loaded, then fade
          in whole (PosterTilt eases the opacity). The first screen shows at
          once, as prerendered. -->
-    <picture>
-      <source type="image/webp" srcset={poster_srcset(movie.id)} sizes={POSTER_SIZES} />
-      <img
-        src="/{movie.id}.webp"
-        alt={movie.title}
-        fetchpriority={index < LEAD_POSTER_COUNT ? "high" : "low"}
-        loading={index < EAGER_POSTER_COUNT ? "eager" : "lazy"}
-        decoding="async"
-        width="720"
-        height="1080"
-        style:view-transition-name="poster-{movie.id}"
-        {@attach index >= EAGER_POSTER_COUNT && reveal_on_load}
-        class="movie-poster-image pointer-events-none relative h-full w-full rounded-lg object-fill data-loading:opacity-0" />
-    </picture>
+    {#if failed}
+      <div class="movie-poster-image flex h-full w-full items-center justify-center rounded-lg px-3 text-center">
+        <span class="line-clamp-4 text-sm font-medium wrap-anywhere text-neutral-300">{movie.title}</span>
+      </div>
+    {:else}
+      <picture>
+        <source type="image/webp" srcset={poster_srcset(movie.id)} sizes={POSTER_SIZES} />
+        <img
+          src="/{movie.id}.webp"
+          alt={movie.title}
+          fetchpriority={index < LEAD_POSTER_COUNT ? "high" : "low"}
+          loading={index < EAGER_POSTER_COUNT ? "eager" : "lazy"}
+          decoding="async"
+          width="720"
+          height="1080"
+          onerror={() => (failed_id = movie.id)}
+          style:view-transition-name="poster-{movie.id}"
+          {@attach index >= EAGER_POSTER_COUNT && reveal_on_load}
+          class="movie-poster-image pointer-events-none relative h-full w-full rounded-lg object-cover data-loading:opacity-0" />
+      </picture>
+    {/if}
   </PosterTilt>
 </a>
 

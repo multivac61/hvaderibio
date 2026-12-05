@@ -33,11 +33,11 @@
       tabindex={label === cinema ? 0 : -1}
       onkeydown={(event) => on_radio_keydown(event, cinema_labels, (choice) => onCinema(choice, false))}
       onclick={() => onCinema(label, true)}
-      class="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 text-left text-[15px] select-none [transition:background-color_150ms_ease,color_150ms_ease,transform_150ms_cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] motion-reduce:active:scale-100 pointer-fine:min-h-9 pointer-fine:rounded-lg pointer-fine:text-sm {label ===
+      class="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 text-left text-[15px] select-none [transition:background-color_150ms_ease,color_150ms_ease,scale_150ms_cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] motion-reduce:active:scale-100 pointer-fine:min-h-9 pointer-fine:rounded-lg pointer-fine:text-sm {label ===
       cinema
         ? 'bg-pick-ink/[0.06] text-pick-ink font-medium'
         : 'text-pick-ink/70 hover:bg-pick-ink/[0.04] hover:text-pick-ink'}">
-      <span class="min-w-0">{label}</span>
+      <span class="min-w-0 wrap-anywhere">{label}</span>
       {#if label === cinema}
         <svg
           class="text-pick-highlight size-4 shrink-0"
