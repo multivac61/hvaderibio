@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="%sveltekit.assets%/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <!-- A dark site: the browser's own chrome and built-in controls match it. -->
     <meta name="theme-color" content="#000" />
     <meta name="color-scheme" content="dark" />
@@ -40,6 +40,10 @@
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover" class="text-neutral-200">
-    <main data-sheet-stage class="max-w-9xl mx-auto px-4 pt-2 pb-4 subpixel-antialiased sm:pt-4">%sveltekit.body%</main>
+    <main
+      data-sheet-stage
+      class="max-w-9xl mx-auto pt-2 pr-[max(1rem,env(safe-area-inset-right))] pb-4 pl-[max(1rem,env(safe-area-inset-left))] subpixel-antialiased sm:pt-4">
+      %sveltekit.body%
+    </main>
   </body>
 </html>

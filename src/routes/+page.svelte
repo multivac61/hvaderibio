@@ -125,9 +125,11 @@
   <!-- Phones hide the header visually but keep the page heading for screen readers. -->
   <h1
     class="mb-6 text-center text-5xl tracking-tight text-pretty text-white max-sm:sr-only"
-    style="font-family: 'Space Grotesk', sans-serif;">
+    style="font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;">
     <!-- The title leads to the page about the site. -->
-    <a href={resolve("/um")} class="rounded-lg transition-opacity hover:opacity-80">Hvað er í bíó?</a>
+    <a href={resolve("/um")} class="rounded-lg transition-opacity duration-150 ease-out hover:opacity-80 active:opacity-70">
+      Hvað er í bíó?
+    </a>
   </h1>
   <div class="mx-auto hidden sm:block md:max-w-none">
     <ProgrammeControls cinemaOptions={cinema_options} presentation="header" id="select-cinemas-desktop" />
@@ -169,17 +171,9 @@
 <!-- Phones hide the title, which is the way to the page about the site
      elsewhere, so on phones the way there is here instead. -->
 <footer class="mt-10 mb-24 text-center text-sm sm:hidden">
-  <a href={resolve("/um")} class="text-neutral-400 transition-colors hover:text-white">Um síðuna</a>
+  <a
+    href={resolve("/um")}
+    class="inline-block rounded-md px-3 py-2 text-neutral-400 transition-[color,scale] duration-150 ease-out hover:text-white active:scale-[0.97] active:text-white motion-reduce:active:scale-100">
+    Um síðuna
+  </a>
 </footer>
-
-<style>
-  /* Subset by Google Fonts to "Hvað er í bíó?"; see static/fonts/OFL.txt. */
-  @font-face {
-    font-family: "Space Grotesk";
-    font-style: normal;
-    font-weight: 500;
-    font-display: swap;
-    src: url("/fonts/space-grotesk-500-heading.woff2") format("woff2");
-    unicode-range: U+20, U+3f, U+48, U+61-62, U+65, U+69, U+6f, U+72, U+76, U+e1, U+e9, U+ed, U+f0, U+f3, U+155, U+301;
-  }
-</style>
