@@ -40,7 +40,7 @@
     <h2 class="mb-8 text-2xl font-bold">{title}</h2>
     <a
       href={resolve("/")}
-      class="group relative inline-flex items-center gap-2 rounded-md bg-linear-to-br from-neutral-800 to-neutral-900 px-4 py-2 text-base text-neutral-300 transition-[color,background-color,scale] duration-150 ease-out hover:bg-neutral-700 hover:text-white active:scale-[0.97]">
+      class="group relative inline-flex items-center gap-2 rounded-md bg-linear-to-br from-neutral-800 to-neutral-900 px-4 py-2 text-base text-neutral-300 transition-[color,background-color,scale] duration-150 ease-out hover:bg-neutral-700 hover:text-white active:scale-[0.97] motion-reduce:active:scale-100">
       <span
         class="absolute inset-0 rounded-md opacity-5 shadow-[inset_0_1px_1px_white] transition-opacity duration-200 group-hover:opacity-10"
       ></span>
