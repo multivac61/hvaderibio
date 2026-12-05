@@ -202,7 +202,7 @@
   <Dialog.Portal>
     <Dialog.Overlay
       bind:ref={overlay}
-      class="fixed inset-0 z-50 bg-black/50 transition-opacity duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:opacity-0 data-ending-style:duration-300 data-starting-style:opacity-0" />
+      class="fixed inset-0 z-50 bg-black/50 transition-opacity duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:opacity-0 data-ending-style:duration-300 data-starting-style:opacity-0 motion-reduce:duration-200 motion-reduce:data-ending-style:duration-200" />
     <!-- Safari colours the strip under its toolbar from whatever is fixed at
          the bottom edge. Left to the sheet, that strip is repainted frame by
          frame as the sheet rises through it, lagging the animation. This

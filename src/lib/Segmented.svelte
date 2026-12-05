@@ -76,7 +76,7 @@
         tabindex={active ? 0 : -1}
         onkeydown={(event) => on_radio_keydown(event, values, onSelect)}
         onclick={() => onSelect(item.value)}
-        class="relative select-none [transition:color_150ms_ease,transform_150ms_cubic-bezier(0.23,1,0.32,1)] before:absolute before:inset-x-0 before:-inset-y-2 active:scale-[0.97] motion-reduce:active:scale-100 {label_class} {active &&
+        class="relative select-none [transition:color_150ms_ease,scale_150ms_cubic-bezier(0.23,1,0.32,1)] before:absolute before:inset-x-0 before:-inset-y-2 active:scale-[0.97] motion-reduce:active:scale-100 {label_class} {active &&
         !clip
           ? active_fill
           : 'text-pick-ink/60 hover:text-pick-ink'}">

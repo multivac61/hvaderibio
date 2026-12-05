@@ -163,7 +163,7 @@
   </svg>
   <span class="text-pick-ink font-semibold whitespace-nowrap">{get_day_label(day)}</span>
   <span class="text-pick-ink/30" aria-hidden="true">·</span>
-  <span class="text-pick-ink/80 truncate font-medium">{cinema}</span>
+  <span class="text-pick-ink/80 min-w-0 truncate font-medium">{cinema}</span>
   <svg
     class="programme-caret text-pick-ink/50 size-3.5 shrink-0"
     viewBox="0 0 16 16"
@@ -230,7 +230,10 @@
               data-panel-phrase
               onclick={() => (open = false)}
               style="height: {height}px"
-              class="flex shrink-0 items-center gap-2 px-5 select-none {align === 'center' ? 'justify-center' : ''} {text_size}">
+              class="flex w-full min-w-0 shrink-0 items-center gap-2 px-5 transition-opacity duration-150 ease-out select-none hover:opacity-85 active:opacity-70 {align ===
+              'center'
+                ? 'justify-center'
+                : ''} {text_size}">
               {@render phrase("Loka vali")}
             </button>
             <!-- A long list scrolls inside the panel, under the phrase, rather
