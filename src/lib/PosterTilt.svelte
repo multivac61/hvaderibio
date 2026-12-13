@@ -166,6 +166,7 @@
 
   :global(.poster-card:focus-visible) .poster-tilt {
     z-index: 20;
+    transition: none;
   }
 
   .poster-glare {
@@ -180,11 +181,20 @@
 
   :global(.poster-card:focus-visible) .poster-tilt :global(img) {
     filter: brightness(1.1);
+    transition: none;
   }
 
   :global(.poster-card:focus-visible) .poster-glow {
     background-image: var(--glow-image);
     opacity: 0.7;
+    transition: none;
+  }
+
+  :global(html[data-keyboard-input]) .poster-tilt,
+  :global(html[data-keyboard-input]) .poster-tilt :global(img),
+  :global(html[data-keyboard-input]) .poster-glow,
+  :global(html[data-keyboard-input]) .poster-glare {
+    transition: none;
   }
 
   /* iOS Safari can turn a touch into a sticky :hover and require a second tap.

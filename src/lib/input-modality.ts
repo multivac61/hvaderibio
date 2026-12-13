@@ -8,10 +8,14 @@ export const is_keyboard_navigation = () => keyboard;
 
 export function track_input_modality() {
   const on_key = (event: KeyboardEvent) => {
-    if (!event.metaKey && !event.ctrlKey && !event.altKey) keyboard = true;
+    if (!event.metaKey && !event.ctrlKey && !event.altKey) {
+      keyboard = true;
+      document.documentElement.dataset.keyboardInput = "";
+    }
   };
   const on_pointer = () => {
     keyboard = false;
+    delete document.documentElement.dataset.keyboardInput;
   };
   window.addEventListener("keydown", on_key, true);
   window.addEventListener("pointerdown", on_pointer, true);

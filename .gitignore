@@ -8,6 +8,7 @@ package/
 coverage/
 test-results/
 playwright-report/
+out/
 *.log
 vite.config.*.timestamp-*
 

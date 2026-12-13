@@ -10,6 +10,8 @@ export type CinemaProgramme = Readonly<{
 /** What the programme grid needs from a movie, a fraction of the full record. */
 export type ProgrammeEntry = Readonly<{
   id: number;
+  /** Reuse a fixture poster for synthetic stress entries with distinct keys. */
+  poster_id?: number;
   title: string;
   path: string;
   /** Screening start times per cinema, across all scraped days. */

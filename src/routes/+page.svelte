@@ -15,11 +15,18 @@
   import { count_label } from "#lib/accessible-labels.js";
   import { to_top } from "#lib/sheet-stage.js";
   import { onMount } from "svelte";
+  import { many_entries, stress_entries, stress_time, ui_stress } from "#lib/ui-stress.svelte.js";
   import { afterNavigate } from "$app/navigation";
   import { resolve } from "$app/paths";
 
   const { data } = $props();
-  const movies = $derived(data.movies);
+  const movies = $derived(
+    import.meta.env.DEV && ui_stress.mode === "worst"
+      ? stress_entries(data.movies)
+      : import.meta.env.DEV && ui_stress.mode === "many"
+        ? many_entries(data.movies)
+        : data.movies
+  );
   const cinema_options = $derived(data.cinema_options);
 
   // The page is prerendered with the grid as of the hourly build, and hydrates
@@ -90,7 +97,18 @@
     return is_prerendered_choice ? keep_order(data.prerendered, fresh) : fresh;
   };
 
-  const filtered_cinemas_showtimes = $derived(now ? programme_at(now) : prerendered);
+  const filtered_cinemas_showtimes = $derived.by(() => {
+    const listed = now
+      ? programme_at(
+          import.meta.env.DEV && ui_stress.mode !== "demo"
+            ? stress_time(data.movies.flatMap((movie) => Object.values(movie.times).flat()))
+            : now
+        )
+      : prerendered;
+    if (import.meta.env.DEV && ui_stress.mode === "empty") return [];
+    if (import.meta.env.DEV && ui_stress.mode === "one") return listed.slice(0, 1);
+    return listed;
+  });
 
   // A new cinema is a new list: back to its top, rather than wherever the
   // shorter list happens to end. Chosen in a phone's sheet, at once behind

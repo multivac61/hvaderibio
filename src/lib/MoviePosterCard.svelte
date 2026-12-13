@@ -10,11 +10,13 @@
   import type { ProgrammeEntry } from "#lib/programme.js";
 
   type Props = {
-    movie: Pick<ProgrammeEntry, "id" | "title" | "path">;
+    movie: Pick<ProgrammeEntry, "id" | "title" | "path" | "poster_id">;
     index: number;
   };
 
   const { movie, index }: Props = $props();
+  const display_title = $derived(movie.title.trim() || "Ónefnd kvikmynd");
+  const poster_id = $derived(movie.poster_id ?? movie.id);
 
   let failed_id = $state<number | null>(null);
   const failed = $derived(failed_id === movie.id);
@@ -50,20 +52,20 @@
   ontouchcancel={() => (touchStart = null)}
   class="movie-poster-card poster-card relative block aspect-2/3 w-full touch-manipulation overflow-visible rounded-lg"
   style="touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;">
-  <PosterTilt id={movie.id}>
+  <PosterTilt id={poster_id}>
     <!-- Posters further down wait in the dark box until loaded, then fade
          in whole (PosterTilt eases the opacity). The first screen shows at
          once, as prerendered. -->
     {#if failed}
       <div class="movie-poster-image flex h-full w-full items-center justify-center rounded-lg px-3 text-center">
-        <span class="line-clamp-4 text-sm font-medium wrap-anywhere text-neutral-300">{movie.title}</span>
+        <span class="line-clamp-4 text-sm font-medium wrap-anywhere text-neutral-300">{display_title}</span>
       </div>
     {:else}
       <picture>
-        <source type="image/webp" srcset={poster_srcset(movie.id)} sizes={POSTER_SIZES} />
+        <source type="image/webp" srcset={poster_srcset(poster_id)} sizes={POSTER_SIZES} />
         <img
-          src="/{movie.id}.webp"
-          alt={movie.title}
+          src="/{poster_id}.webp"
+          alt={display_title}
           fetchpriority={index < LEAD_POSTER_COUNT ? "high" : "low"}
           loading={index < EAGER_POSTER_COUNT ? "eager" : "lazy"}
           decoding="async"

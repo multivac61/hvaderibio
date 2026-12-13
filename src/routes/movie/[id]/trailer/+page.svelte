@@ -40,7 +40,8 @@
 <!-- One screen tall, so the player can take whatever is left below "Til
      baka": the screen less <main>'s own padding (app.html), or the page
      would scroll. -->
-<div class="flex h-[calc(100dvh-1.5rem)] flex-col sm:h-[calc(100dvh-2rem)]">
+<div
+  class="flex h-[calc(100dvh-max(0.5rem,env(safe-area-inset-top,0px))-max(1rem,env(safe-area-inset-bottom,0px)))] flex-col sm:h-[calc(100dvh-max(1rem,env(safe-area-inset-top,0px))-max(1rem,env(safe-area-inset-bottom,0px)))]">
   <!-- "Til baka" sits in the movie page's frame, so it does not move between
        them. -->
   <div class="container mx-auto max-w-7xl pt-4 md:px-8 md:pt-8 lg:px-12 lg:pt-10">

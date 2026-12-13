@@ -15,9 +15,11 @@
   import { count_label } from "#lib/accessible-labels.js";
   import { reveal_on_load } from "#lib/motion.js";
   import { onMount } from "svelte";
+  import { stress_movie, stress_time, ui_stress } from "#lib/ui-stress.svelte.js";
 
   const { data } = $props();
-  const movie = $derived(data.movie);
+  const movie = $derived(import.meta.env.DEV && ui_stress.mode === "worst" ? stress_movie(data.movie) : data.movie);
+  const display_title = $derived(movie.title.trim() || "Ónefnd kvikmynd");
   const cinema_options = $derived(data.cinema_options);
 
   // Extract YouTube video ID from trailer URL
@@ -28,7 +30,15 @@
   // Hydrate with the build's clock so SSR and client match, then switch to
   // the browser's clock on mount and on subsequent movie-to-movie navigations.
   let now = $state<Date | null>(null);
-  const effective_now = $derived(now ?? new Date(data.built_at));
+  const effective_now = $derived(
+    import.meta.env.DEV && ui_stress.mode !== "demo"
+      ? stress_time(
+          Object.values(data.movie.showtimes_by_day).flatMap((cinemas) =>
+            Object.values(cinemas).flatMap((shows) => shows.map((show) => show.time))
+          )
+        )
+      : (now ?? new Date(data.built_at))
+  );
 
   onMount(() => {
     now = new Date();
@@ -57,7 +67,17 @@
     history.back();
   };
 
-  const visible_showtimes = $derived(get_movie_programme(movie, selection.day, selected_cinemas, effective_now));
+  const visible_showtimes = $derived.by(() => {
+    const listed = get_movie_programme(movie, selection.day, selected_cinemas, effective_now);
+    if (import.meta.env.DEV && ui_stress.mode === "empty") return [];
+    if (import.meta.env.DEV && ui_stress.mode === "one")
+      return listed[0] ? [{ ...listed[0], showtimes: listed[0].showtimes.slice(0, 1) }] : [];
+    if (import.meta.env.DEV && ui_stress.mode === "many")
+      return listed[0]
+        ? [{ ...listed[0], showtimes: Array.from({ length: 1000 }, (_, index) => listed[0].showtimes[index % listed[0].showtimes.length]) }]
+        : [];
+    return listed;
+  });
   // Nothing for a choice of the visitor's own: offer to clear it, back to
   // today in the capital, where most of the programme is. Not a hunt for
   // wherever else it plays, which could be the other end of the country.
@@ -69,7 +89,7 @@
 </script>
 
 <PageMeta
-  title="{movie.title} - Hvað er í bíó?"
+  title="{display_title} - Hvað er í bíó?"
   description={movie.description.length > 160 ? `${movie.description.slice(0, 157).trimEnd()}…` : movie.description}
   path="/movie/{data.path}"
   image="/{movie.id}.webp" />
@@ -144,7 +164,7 @@
                 sizes="(min-width: 1280px) 480px, (min-width: 1024px) 400px, (min-width: 768px) 320px, 100vw" />
               {#if poster_failed}
                 <div class="flex aspect-2/3 w-full items-center justify-center rounded-md bg-neutral-900 p-6 text-center shadow-2xl">
-                  <span class="line-clamp-4 text-lg font-medium wrap-anywhere text-neutral-300">{movie.title}</span>
+                  <span class="line-clamp-4 text-lg font-medium wrap-anywhere text-neutral-300">{display_title}</span>
                 </div>
               {:else}
                 <img
@@ -167,7 +187,7 @@
       <!-- Content -->
       <div class="min-w-0 space-y-4">
         <div>
-          <h1 class="text-2xl font-bold text-balance wrap-anywhere text-white md:text-3xl">{movie.title}</h1>
+          <h1 class="text-2xl font-bold text-balance wrap-anywhere text-white md:text-3xl">{display_title}</h1>
 
           <!-- Meta info: year, duration, genres + ratings on desktop. Each
                item after the first draws a "·" in the gap to its left. Where

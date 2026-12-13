@@ -35,9 +35,9 @@ const forget_opacity = (page: Page) =>
 const app_started = (page: Page) => expect(page.getByRole("status")).toHaveText(/myndir?$/);
 
 // The posters the home page lists, in order, as prerendered.
-async function prerendered_ids(page: Page) {
+async function prerendered_ids(page: Page, baseURL: string) {
   const static_page = await page.context().browser()!.newPage({ javaScriptEnabled: false });
-  await static_page.goto(new URL("/", page.url() === "about:blank" ? "http://localhost:4173" : page.url()).href);
+  await static_page.goto(new URL("/", baseURL).href);
   const ids = await static_page.locator("a[data-movie-id]").evaluateAll((links) => links.map((a) => a.getAttribute("data-movie-id")!));
   await static_page.close();
   return ids;
@@ -152,8 +152,8 @@ test("the floating bar hides quicker than it shows", async ({ page }) => {
 // Like the trailer thumbnail: a poster further down, still on its way,
 // waits in its dark box and fades in whole. Those on the first screen, and
 // any the browser already has, show at once.
-test("phone: posters below the first screen fade in once loaded", async ({ page }) => {
-  const ids = await prerendered_ids(page);
+test("phone: posters below the first screen fade in once loaded", async ({ page, baseURL }) => {
+  const ids = await prerendered_ids(page, baseURL!);
   const lazy = ids[8]!;
   let release!: () => void;
   const held = new Promise<void>((resolve) => (release = resolve));
