@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const port = process.env.PLAYWRIGHT_PORT ?? "4173";
+
 // Browser tests for layout rules that only show up in a real engine. They run
 // against the production build of whatever is in static/movies.json; CI copies
 // tests/fixtures/movies.json there first.
@@ -13,11 +15,11 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "github" : "list",
   // On CI, a failing test keeps its trace, uploaded by the workflow.
-  use: { baseURL: "http://localhost:4173", trace: process.env.CI ? "retain-on-failure" : "off" },
+  use: { baseURL: `http://localhost:${port}`, trace: process.env.CI ? "retain-on-failure" : "off" },
   projects: [{ name: "iphone", use: { ...devices["iPhone 15"] } }],
   webServer: {
-    command: "npm run build && npm run preview -- --port 4173 --strictPort",
-    url: "http://localhost:4173",
+    command: `npm run build && npm run preview -- --port ${port} --strictPort`,
+    url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     // The prerendered home page lists the programme as of the build; match

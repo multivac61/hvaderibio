@@ -115,6 +115,18 @@ html:active-view-transition .fade-in {
   transition: none;
 }
 
+/* Repeated keyboard navigation lands immediately, including on a route that
+   would otherwise cross-fade its newly added content. */
+html[data-keyboard-input] .fade-in {
+  transition: none;
+}
+
+@starting-style {
+  html[data-keyboard-input] .fade-in {
+    opacity: 1;
+  }
+}
+
 /* A still night sky behind every page, drawn by src/draw-stars.ts. It is the
    page's own background rather than a fixed element: iOS Safari tints its
    toolbar from fixed elements at the bottom edge. iOS also ignores the fixed
@@ -170,6 +182,7 @@ html {
   html,
   body {
     @apply h-full;
+    overscroll-behavior-y: none;
     scrollbar-width: none;
     /* Disable smooth scrolling on iOS for faster navigation */
     -webkit-overflow-scrolling: touch;

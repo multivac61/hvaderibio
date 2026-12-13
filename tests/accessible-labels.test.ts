@@ -45,5 +45,6 @@ describe("count_label", () => {
     expect(count_label(21, "mynd", "myndir")).toBe("21 mynd");
     expect(count_label(11, "mynd", "myndir")).toBe("11 myndir");
     expect(count_label(5, "sýning", "sýningar")).toBe("5 sýningar");
+    expect(count_label(1000, "mynd", "myndir")).toBe("1.000 myndir");
   });
 });

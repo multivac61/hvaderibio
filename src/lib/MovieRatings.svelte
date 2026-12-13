@@ -22,7 +22,7 @@
   // On desktop each rating follows the year, length and genres on one row.
   const groupClass = $derived(desktop ? `hidden items-center md:inline-flex ${META_SEPARATOR}` : "contents");
   const linkClass =
-    "-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 text-neutral-400 tabular-nums transition-[color,scale] duration-150 ease-out hover:text-white active:scale-[0.97] active:text-white motion-reduce:active:scale-100";
+    "relative -mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 text-neutral-400 tabular-nums transition-[color,scale] duration-150 ease-out before:absolute before:-inset-x-1 before:-inset-y-3 hover:text-white active:scale-[0.97] active:text-white motion-reduce:active:scale-100";
 </script>
 
 {#if movie.imdb?.star !== undefined}

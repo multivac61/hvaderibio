@@ -1,12 +1,14 @@
 import { tick } from "svelte";
+import { is_keyboard_navigation } from "#lib/input-modality.js";
 
 /**
- * Whether changes should animate as view transitions. Safari on phones
- * butchers them, and visitors who ask for less motion get none.
+ * Whether changes should animate as view transitions. Coarse primary pointers
+ * and narrow viewports get immediate navigation; visitors who ask for less
+ * motion get it too.
  */
 export function can_view_transition() {
   if (typeof document === "undefined" || !document.startViewTransition) return false;
-  if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth < 768) return false;
+  if (is_keyboard_navigation() || matchMedia("(pointer: coarse)").matches || window.innerWidth < 768) return false;
   return !matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 

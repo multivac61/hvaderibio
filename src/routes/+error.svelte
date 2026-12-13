@@ -14,7 +14,8 @@
 
 <!-- One screen tall less <main>'s own padding (app.html), or the page would
      scroll. No background of its own, so the stars show. -->
-<div class="flex min-h-[calc(100dvh-1.5rem)] items-center justify-center text-neutral-100 sm:min-h-[calc(100dvh-2rem)]">
+<div
+  class="flex min-h-[calc(100dvh-max(0.5rem,env(safe-area-inset-top,0px))-max(1rem,env(safe-area-inset-bottom,0px)))] items-center justify-center text-neutral-100 sm:min-h-[calc(100dvh-max(1rem,env(safe-area-inset-top,0px))-max(1rem,env(safe-area-inset-bottom,0px)))]">
   <div class="max-w-md px-4 text-center">
     <!-- Film reel, turning slowly in CSS so it runs off the main thread and
          keeps turning while scripts are busy. Still for reduced motion. -->
