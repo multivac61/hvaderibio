@@ -58,7 +58,7 @@ test("phone: opening a movie fades its trailer in, as it does a poster", async (
   expect(trailer).toBeLessThan(1);
 });
 
-test("desktop: opening a movie fades its poster without overlapping route snapshots", async ({ browser, baseURL }) => {
+test("desktop: opening a movie shows its poster without a blank fade or route snapshot", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ ...devices["Desktop Chrome"], baseURL });
   const page = await context.newPage();
   await page.clock.setFixedTime(FIXTURE_MORNING);
@@ -83,10 +83,49 @@ test("desktop: opening a movie fades its poster without overlapping route snapsh
   await expect(page).toHaveURL(/\/movie\//);
   await expect(page.locator(".poster-card").filter({ visible: true })).toHaveCount(1);
   await expect(page.locator(".poster-card").filter({ visible: true })).toHaveCSS("opacity", "1");
+  await expect(page.locator(".poster-card .poster-glow")).toHaveCount(0);
   const record = await page.evaluate(
     () => (window as unknown as { route_motion: { view_transitions: number; poster_faded: boolean } }).route_motion
   );
-  expect(record).toEqual({ view_transitions: 0, poster_faded: true });
+  expect(record).toEqual({ view_transitions: 0, poster_faded: false });
+  await context.close();
+});
+
+test("desktop: the grid poster covers a delayed detail image", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ ...devices["Desktop Chrome"], deviceScaleFactor: 2, baseURL });
+  const page = await context.newPage();
+  await page.clock.setFixedTime(FIXTURE_MORNING);
+  await page.goto("/");
+  await app_started(page);
+
+  const link = page.locator("a[data-movie-id]").first();
+  const id = await link.getAttribute("data-movie-id");
+  const index_source = await link.locator("img").evaluate((img) => (img as HTMLImageElement).currentSrc);
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let requested = false;
+  await page.route(new RegExp(`/${id}-1080w\\.webp$`), async (route) => {
+    requested = true;
+    await held;
+    await route.continue();
+  });
+
+  await link.hover();
+  await expect.poll(() => requested).toBe(true);
+  await link.click();
+  await expect(page).toHaveURL(/\/movie\//);
+
+  const card = page.locator(".poster-card").filter({ visible: true });
+  const preview = card.locator("[data-poster-preview]");
+  const detail = card.locator("picture.relative img");
+  await expect(card).toHaveCSS("opacity", "1");
+  await expect(preview).toHaveJSProperty("complete", true);
+  expect(await preview.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  expect(await preview.evaluate((img) => (img as HTMLImageElement).currentSrc)).toBe(index_source);
+  await expect(detail).toHaveCSS("opacity", "0");
+
+  release();
+  await expect(detail).toHaveCSS("opacity", "1");
   await context.close();
 });
 
