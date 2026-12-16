@@ -2,7 +2,7 @@
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { open_on_space } from "#lib/open-on-space.js";
-  import { POSTER_SIZES, poster_srcset } from "#lib/poster-image.js";
+  import { POSTER_SIZES, poster_srcset, preload_detail_poster } from "#lib/poster-image.js";
   import { EAGER_POSTER_COUNT, LEAD_POSTER_COUNT } from "#lib/programme.js";
   import { reveal_on_load } from "#lib/motion.js";
   import { preload_trailer_cover } from "#lib/trailer-cover.js";
@@ -48,6 +48,8 @@
   href={resolve("/movie/[id]", { id: movie.path })}
   data-movie-id={movie.id}
   {@attach preload_trailer_cover(movie.trailer_id)}
+  onpointerenter={() => preload_detail_poster(poster_id)}
+  onfocus={() => preload_detail_poster(poster_id)}
   onkeydown={open_on_space}
   ontouchstart={handleTouchStart}
   ontouchend={handleTouchEnd}

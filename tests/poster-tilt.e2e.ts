@@ -24,40 +24,34 @@ const desktop_page = async (browser: Browser, baseURL: string | undefined, path:
   return page;
 };
 
-// A glow fades out when the mouse leaves; its picture has to stay while it
-// does, or it vanishes in one frame instead. The glare fades where the mouse
-// left it rather than jumping to the top on its way out.
-for (const [where, path] of [
-  ["home page", "/"],
-  ["movie page", "/movie/verity"],
-] as const) {
-  test(`${where}: a poster's glow fades out, not off, when the mouse leaves`, async ({ browser, baseURL }) => {
-    const page = await desktop_page(browser, baseURL, path);
-    const cards = page.locator(".poster-card");
-    const card = cards.first();
-    const box = await card.boundingBox();
-    if (!box) throw new Error("poster not laid out");
+// A grid card's glow fades out when the mouse leaves; its picture has to
+// stay while it does, or it vanishes in one frame.
+test("home page: a poster's glow fades out, not off, when the mouse leaves", async ({ browser, baseURL }) => {
+  const page = await desktop_page(browser, baseURL, "/");
+  const cards = page.locator(".poster-card");
+  const card = cards.first();
+  const box = await card.boundingBox();
+  if (!box) throw new Error("poster not laid out");
 
-    // Near the right edge, where the glare would have furthest to jump.
-    // Moves before the app starts go unseen, so keep moving until one lands.
-    await expect(async () => {
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await page.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2);
-      expect(await glare_x(card)).toBe("90.0%");
-    }).toPass();
-    await expect.poll(() => glow_image(card)).toMatch(/^url\(/);
-    const neighbour = where === "home page" ? cards.nth(1) : null;
-    if (neighbour) await expect.poll(() => glow_image(neighbour)).toMatch(/^url\(/);
-
-    // Up off the page's top, clear of the posters and the gaps between them.
-    await page.mouse.move(box.x + box.width * 0.9, 1);
-    await expect.poll(() => hovered(card)).toBe(false);
+  // Near the right edge, where the glare would have furthest to jump.
+  // Moves before the app starts go unseen, so keep moving until one lands.
+  await expect(async () => {
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2);
     expect(await glare_x(card)).toBe("90.0%");
-    expect(await glow_image(card)).toMatch(/^url\(/);
-    if (neighbour) expect(await glow_image(neighbour)).toMatch(/^url\(/);
-    await page.context().close();
-  });
-}
+  }).toPass();
+  await expect.poll(() => glow_image(card)).toMatch(/^url\(/);
+  const neighbour = cards.nth(1);
+  await expect.poll(() => glow_image(neighbour)).toMatch(/^url\(/);
+
+  // Up off the page's top, clear of the posters and the gaps between them.
+  await page.mouse.move(box.x + box.width * 0.9, 1);
+  await expect.poll(() => hovered(card)).toBe(false);
+  expect(await glare_x(card)).toBe("90.0%");
+  expect(await glow_image(card)).toMatch(/^url\(/);
+  expect(await glow_image(neighbour)).toMatch(/^url\(/);
+  await page.context().close();
+});
 
 // The poster under the mouse leans and glows; the next one along glows the
 // more the nearer the mouse comes, but stays flat until the mouse is on it.
@@ -91,18 +85,15 @@ test("home page: the next poster glows, without leaning, as the mouse nears it",
   await page.context().close();
 });
 
-// Touch screens have no hover, but iOS keeps a tapped element in :hover.
-// Tapping the movie page's poster must not leave it lifted.
-test("tablet: tapping the movie poster leaves it flat", async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ ...devices["iPad Mini"], baseURL });
-  const page = await context.newPage();
-  await page.goto("/movie/verity");
+// A cursor left over the clicked grid card lands over the movie poster.
+// The detail image is static so it cannot create a second glow or scale-up.
+test("movie page: the poster stays still under the pointer", async ({ browser, baseURL }) => {
+  const page = await desktop_page(browser, baseURL, "/movie/verity");
   const card = page.locator(".poster-card");
-  await expect(card).toBeVisible();
-  await card.tap();
-  await page.waitForTimeout(300);
-  // Neither scaled nor turned; the perspective alone leaves it flat.
-  const { a, b, c, d } = await card.locator(".poster-tilt").evaluate((tilt) => new DOMMatrix(getComputedStyle(tilt).transform).toJSON());
-  expect({ a, b, c, d }).toEqual({ a: 1, b: 0, c: 0, d: 1 });
-  await context.close();
+  const box = await card.boundingBox();
+  if (!box) throw new Error("poster not laid out");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(card).toHaveCSS("transform", "none");
+  await expect(card.locator(".poster-glow")).toHaveCount(0);
+  await page.context().close();
 });

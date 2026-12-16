@@ -7,13 +7,13 @@
   import MovieRatings, { META_SEPARATOR } from "#lib/MovieRatings.svelte";
   import CinemaShowtimeRow from "#lib/CinemaShowtimeRow.svelte";
   import PageMeta from "#lib/PageMeta.svelte";
-  import PosterTilt, { poster_tilt } from "#lib/PosterTilt.svelte";
   import { afterNavigate } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { is_keyboard_navigation } from "#lib/input-modality.js";
   import { open_on_space } from "#lib/open-on-space.js";
   import { count_label } from "#lib/accessible-labels.js";
   import { reveal_on_load } from "#lib/motion.js";
+  import { DETAIL_POSTER_SIZES, POSTER_SIZES, poster_srcset } from "#lib/poster-image.js";
   import { onMount } from "svelte";
   import { stress_movie, stress_time, ui_stress } from "#lib/ui-stress.svelte.js";
 
@@ -24,6 +24,7 @@
 
   // Extract YouTube video ID from trailer URL
   const youtube_id = $derived(get_youtube_id(movie.trailer_url));
+  const transparent_pixel = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAACH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   let failed_poster_id = $state<number | null>(null);
   const poster_failed = $derived(failed_poster_id === movie.id);
 
@@ -150,36 +151,52 @@
         {/if}
         <!-- Poster: always on desktop, on mobile only when there is no trailer.
              The blank source keeps hidden phones from downloading it. -->
-        <div
-          {@attach poster_tilt}
-          class="fade-in poster-card relative rounded-md [--fade-in:260ms] {youtube_id ? 'hidden md:block' : 'block'}">
-          <PosterTilt id={movie.id}>
-            <picture class="block">
-              {#if youtube_id}
-                <source media="(max-width: 767px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAACH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
-              {/if}
-              <source
-                type="image/webp"
-                srcset={`/${movie.id}-360w.webp 360w, /${movie.id}.webp 720w, /${movie.id}-1080w.webp 1080w`}
-                sizes="(min-width: 1280px) 480px, (min-width: 1024px) 400px, (min-width: 768px) 320px, 100vw" />
-              {#if poster_failed}
-                <div class="flex aspect-2/3 w-full items-center justify-center rounded-md bg-neutral-900 p-6 text-center shadow-2xl">
-                  <span class="line-clamp-4 text-lg font-medium wrap-anywhere text-neutral-300">{display_title}</span>
-                </div>
-              {:else}
-                <img
-                  src={`/${movie.id}.webp`}
-                  alt=""
-                  width="720"
-                  height="1080"
-                  fetchpriority="high"
-                  loading="eager"
-                  decoding="async"
-                  onerror={() => (failed_poster_id = movie.id)}
-                  class="aspect-2/3 w-full rounded-md object-cover shadow-2xl" />
-              {/if}
-            </picture>
-          </PosterTilt>
+        <div class="poster-card relative rounded-md {youtube_id ? 'hidden md:block' : 'block'}">
+          <div class="relative h-full w-full rounded-[inherit] bg-neutral-900">
+            {#if poster_failed}
+              <div class="flex aspect-2/3 w-full items-center justify-center rounded-md bg-neutral-900 p-6 text-center shadow-2xl">
+                <span class="line-clamp-4 text-lg font-medium wrap-anywhere text-neutral-300">{display_title}</span>
+              </div>
+            {:else}
+              <div class="relative overflow-hidden rounded-md shadow-2xl">
+                <!-- The grid's chosen poster file is already decoded when clicked.
+                     Keep it visible until the detail image has arrived. -->
+                <picture aria-hidden="true" class="absolute inset-0 block">
+                  {#if youtube_id}
+                    <source media="(max-width: 767px)" srcset={transparent_pixel} />
+                  {/if}
+                  <source type="image/webp" srcset={poster_srcset(movie.id)} sizes={POSTER_SIZES} />
+                  <img
+                    data-poster-preview
+                    src={`/${movie.id}.webp`}
+                    alt=""
+                    width="720"
+                    height="1080"
+                    loading="eager"
+                    decoding="sync"
+                    fetchpriority="low"
+                    class="h-full w-full object-cover" />
+                </picture>
+                <picture class="relative block">
+                  {#if youtube_id}
+                    <source media="(max-width: 767px)" srcset={transparent_pixel} />
+                  {/if}
+                  <source type="image/webp" srcset={poster_srcset(movie.id)} sizes={DETAIL_POSTER_SIZES} />
+                  <img
+                    src={`/${movie.id}.webp`}
+                    alt=""
+                    width="720"
+                    height="1080"
+                    fetchpriority="high"
+                    loading="eager"
+                    decoding="async"
+                    onerror={() => (failed_poster_id = movie.id)}
+                    {@attach reveal_on_load}
+                    class="aspect-2/3 w-full rounded-md object-cover transition-opacity duration-200 ease-out data-loading:opacity-0" />
+                </picture>
+              </div>
+            {/if}
+          </div>
         </div>
       </div>
 
@@ -223,7 +240,7 @@
         <!-- Trailer (desktop only - mobile shows in hero position) -->
         {#if youtube_id}
           <div
-            class="fade-in hidden aspect-video overflow-hidden rounded-md bg-neutral-900 [--fade-in:260ms] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-white/90 md:block">
+            class="hidden aspect-video overflow-hidden rounded-md bg-neutral-900 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-white/90 md:block">
             <!-- The trailer plays on its own page, so back and forward step through it. -->
             <a
               href={resolve("/movie/[id]/trailer", { id: data.path })}
