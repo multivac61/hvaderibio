@@ -1,6 +1,7 @@
 import { movie_path_segment } from "#lib/movie-path.js";
 import type { Movie, Showtime } from "#lib/schemas.js";
 import { get_visible_showtimes, is_visible_time, unique_showtimes } from "#lib/showtimes.js";
+import { get_youtube_id } from "#lib/video.js";
 
 export type CinemaProgramme = Readonly<{
   cinema: string;
@@ -14,6 +15,7 @@ export type ProgrammeEntry = Readonly<{
   poster_id?: number;
   title: string;
   path: string;
+  trailer_id: string | null;
   /** Screening start times per cinema, across all scraped days. */
   times: Readonly<Record<string, readonly string[]>>;
 }>;
@@ -33,6 +35,7 @@ export const to_programme_entry = (movie: Movie, catalog: readonly Movie[]): Pro
   id: movie.id,
   title: movie.title,
   path: movie_path_segment(movie, catalog),
+  trailer_id: get_youtube_id(movie.trailer_url) ?? null,
   times: Object.fromEntries(
     [...showtimes_by_cinema(movie)].map(([cinema, showtimes]) => [cinema, unique_showtimes(showtimes).map(({ time }) => time)])
   ),

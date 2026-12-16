@@ -176,7 +176,6 @@
                   loading="eager"
                   decoding="async"
                   onerror={() => (failed_poster_id = movie.id)}
-                  style:view-transition-name="poster-{movie.id}"
                   class="aspect-2/3 w-full rounded-md object-cover shadow-2xl" />
               {/if}
             </picture>
