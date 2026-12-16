@@ -51,10 +51,13 @@
   onNavigate((navigation) => {
     if (navigation.shallow || !can_view_transition()) return;
     return new Promise((resolve) => {
-      document.startViewTransition(async () => {
+      document.documentElement.dataset.routeTransition = "";
+      const transition = document.startViewTransition(async () => {
         resolve();
         await navigation.complete;
       });
+      const clear_route_transition = () => delete document.documentElement.dataset.routeTransition;
+      void transition.finished.then(clear_route_transition, clear_route_transition);
     });
   });
 </script>

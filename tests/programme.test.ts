@@ -93,6 +93,7 @@ describe("programme", () => {
       id: 7,
       title: "Movie 7",
       path: "movie-7",
+      trailer_id: null,
       // Duplicate listings collapse; distinct screenings at the same time stay.
       times: { Cinema: ["2026-09-03T20:00:00.000Z", "2026-09-04T20:00:00.000Z", "2026-09-04T20:00:00.000Z"] },
     });

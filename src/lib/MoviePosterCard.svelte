@@ -5,12 +5,13 @@
   import { POSTER_SIZES, poster_srcset } from "#lib/poster-image.js";
   import { EAGER_POSTER_COUNT, LEAD_POSTER_COUNT } from "#lib/programme.js";
   import { reveal_on_load } from "#lib/motion.js";
+  import { preload_trailer_cover } from "#lib/trailer-cover.js";
   import PosterTilt from "#lib/PosterTilt.svelte";
 
   import type { ProgrammeEntry } from "#lib/programme.js";
 
   type Props = {
-    movie: Pick<ProgrammeEntry, "id" | "title" | "path" | "poster_id">;
+    movie: Pick<ProgrammeEntry, "id" | "title" | "path" | "poster_id" | "trailer_id">;
     index: number;
   };
 
@@ -46,6 +47,7 @@
 <a
   href={resolve("/movie/[id]", { id: movie.path })}
   data-movie-id={movie.id}
+  {@attach preload_trailer_cover(movie.trailer_id)}
   onkeydown={open_on_space}
   ontouchstart={handleTouchStart}
   ontouchend={handleTouchEnd}
