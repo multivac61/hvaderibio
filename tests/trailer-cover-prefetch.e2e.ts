@@ -31,7 +31,7 @@ test("phone: scrolling a poster into view starts its trailer cover", async ({ pa
   await expect(page.locator('a[aria-label="Spila stiklu"] img').first()).toHaveAttribute("src", cover);
 });
 
-test("desktop: scrolling posters does not fetch mobile trailer covers", async ({ page }) => {
+test("desktop: scrolling a poster into view starts its trailer cover", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.clock.setFixedTime(new Date("2026-10-03T09:00:00Z"));
   const requested: string[] = [];
@@ -41,6 +41,14 @@ test("desktop: scrolling posters does not fetch mobile trailer covers", async ({
   });
 
   await page.goto("/");
-  await page.locator("a[data-movie-id]").last().scrollIntoViewIfNeeded();
-  expect(requested).toEqual([]);
+  const poster = page.locator("a[data-movie-id]").last();
+  const poster_id = await poster.getAttribute("data-movie-id");
+  const trailer = movies.find(({ id }) => String(id) === poster_id)?.trailer_url?.match(/[?&]v=([^&]+)/)?.[1];
+  expect(trailer).toBeTruthy();
+  const cover = `https://img.youtube.com/vi/${trailer}/hqdefault.jpg`;
+
+  await expect(poster).not.toBeInViewport();
+  expect(requested).not.toContain(cover);
+  await poster.scrollIntoViewIfNeeded();
+  await expect.poll(() => requested).toContain(cover);
 });
