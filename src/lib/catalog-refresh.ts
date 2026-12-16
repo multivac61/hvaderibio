@@ -8,8 +8,8 @@ import { DAYS_SHOWN } from "#lib/constants.js";
 import { fetch_text } from "#lib/http.js";
 import { refresh_posters } from "#lib/posters.js";
 import { load_movie_details } from "#lib/movie-details-cache.js";
-import { reykjavik_date } from "#lib/reykjavik.js";
-import type { Movie } from "#lib/schemas.js";
+import { reykjavik_date, reykjavik_date_after } from "#lib/reykjavik.js";
+import type { Movie, ShowtimesByDay } from "#lib/schemas.js";
 import {
   assemble_movie,
   parse_movie_details,
@@ -50,6 +50,24 @@ const CONCURRENCY = 4;
 
 // Movie pages are slow to generate and rarely change; refresh them daily.
 const MOVIE_DETAILS_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+/** Reject an upstream listing served for the wrong day before it replaces a usable catalog. */
+export function assert_listing_dates(showtimes: ReadonlyMap<number, ShowtimesByDay>, now: Date) {
+  for (let day = 0; day < DAYS_SHOWN; day++) {
+    const expected = reykjavik_date_after(now, day);
+    const dates = new Set(
+      [...showtimes.values()].flatMap((by_day) =>
+        Object.values(by_day[day] ?? {}).flatMap((times) => times.map(({ time }) => time.slice(0, 10)))
+      )
+    );
+    if (day === 0 && dates.size === 0) {
+      throw new Error(`Today's listing has no showtimes for ${expected}`);
+    }
+    if (dates.size > 0 && (dates.size !== 1 || !dates.has(expected))) {
+      throw new Error(`Listing ?dagur=${day} has showtimes for ${[...dates].join(", ")}; expected ${expected}`);
+    }
+  }
+}
 
 async function fetch_movie_details(id: number) {
   try {
@@ -114,6 +132,9 @@ export async function refresh_movie_catalog() {
     async (day) => parseHTML(await fetch_text(`https://kvikmyndir.is/bio/syningatimar/?dagur=${day}`, { headers })).document
   );
   const { movieIds, showtimes } = parse_listings(listings);
+  const scrape_time = new Date();
+  const today = reykjavik_date(scrape_time);
+  assert_listing_dates(showtimes, scrape_time);
   console.log(
     `Found ${movieIds.length} movies with ${[...showtimes.values()].flatMap((days) => Object.values(days).flatMap(Object.values)).flat().length} showtimes`
   );
@@ -123,7 +144,6 @@ export async function refresh_movie_catalog() {
     max_age_ms: MOVIE_DETAILS_MAX_AGE_MS,
     concurrency: CONCURRENCY,
   });
-  const today = reykjavik_date(new Date());
   const movies = movieIds.flatMap((id) => {
     const movie_details = details.get(id);
     const movie_showtimes = showtimes.get(id);

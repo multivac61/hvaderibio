@@ -4,7 +4,9 @@ on:
       - main
   workflow_dispatch:
   schedule:
-    - cron: "0 * * * *" # Run every hour
+    # Alternate the minute to spread hourly runs away from busy cron boundaries.
+    - cron: "17 0-23/2 * * *"
+    - cron: "37 1-23/2 * * *"
 name: Deploy
 # Deploys race otherwise: an hourly run and a push can overlap, and the one
 # that finishes last wins even if it scraped earlier. Queue them instead,
