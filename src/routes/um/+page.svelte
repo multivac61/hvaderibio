@@ -61,7 +61,7 @@
   path="/um" />
 
 <svelte:head>
-  <link rel="preload" as="font" type="font/woff2" href="/fonts/space-grotesk-500-heading.woff2" crossorigin="anonymous" />
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/space-grotesk-500-heading-core.woff2" crossorigin="anonymous" />
 </svelte:head>
 
 <article class="mx-auto max-w-2xl py-6 sm:py-12">

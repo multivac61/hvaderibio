@@ -4,6 +4,7 @@
   // pill grows into the panel. Phones get a bottom sheet, within reach of
   // the thumb and dismissed with a pull.
   import { Popover } from "bits-ui";
+  import { onMount } from "svelte";
   import type { CinemaOption } from "#lib/cinemas.js";
   import { get_day_label } from "#lib/day-picker.js";
   import BottomSheet from "#lib/BottomSheet.svelte";
@@ -18,11 +19,15 @@
     onDay: (day: string) => void;
     presentation: "header" | "floating" | "inline";
     id: string;
+    initiallyOpen?: boolean;
   };
 
-  const { cinemaOptions, cinema, day, onCinema, onDay, presentation, id }: Props = $props();
+  const { cinemaOptions, cinema, day, onCinema, onDay, presentation, id, initiallyOpen = false }: Props = $props();
 
   let open = $state(false);
+  onMount(() => {
+    if (initiallyOpen) open = true;
+  });
   const height = $derived(presentation === "header" ? 48 : 40);
   const text_size = $derived(presentation === "header" ? "text-[17px]" : "text-[15px]");
   const align = $derived(presentation === "header" ? "center" : "start");
@@ -214,6 +219,13 @@
           {align}
           avoidCollisions={false}
           onOpenAutoFocus={focus_on_open}
+          onCloseAutoFocus={(event) => {
+            // The first open replaces the lightweight pill, so the focus
+            // scope cannot restore focus to that removed button on Escape.
+            if (!is_keyboard_navigation()) return;
+            event.preventDefault();
+            document.getElementById(id)?.focus({ preventScroll: true });
+          }}
           tabindex={-1}
           aria-label="Hvenær og hvar?"
           data-align={align}

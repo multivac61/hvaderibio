@@ -134,7 +134,7 @@
     rel="preload"
     as="font"
     type="font/woff2"
-    href="/fonts/space-grotesk-500-heading.woff2"
+    href="/fonts/space-grotesk-500-heading-core.woff2"
     crossorigin="anonymous"
     media="(min-width: 640px)" />
 </svelte:head>

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-/* Subset by Google Fonts to "Hvað er í bíó?"; see static/fonts/OFL.txt.
+/* The heading's glyphs are in the preloaded core; remaining glyphs stay in
+   an optional face for text beyond that heading. See static/fonts/OFL.txt.
    The fallback matches Space Grotesk's exact hhea metrics (984 / -292 / 0 on
    1000 UPM) so the heading does not shift vertically when the webfont swaps. */
 @font-face {
@@ -8,8 +9,17 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url("/fonts/space-grotesk-500-heading.woff2") format("woff2");
-  unicode-range: U+20, U+3f, U+48, U+61-62, U+65, U+69, U+6f, U+72, U+76, U+e1, U+e9, U+ed, U+f0, U+f3, U+155, U+301;
+  src: url("/fonts/space-grotesk-500-heading-core.woff2") format("woff2");
+  unicode-range: U+20, U+3f, U+48, U+61-62, U+65, U+72, U+76, U+ed, U+f0, U+f3;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/space-grotesk-500-heading-extended.woff2") format("woff2");
+  unicode-range: U+69, U+6f, U+e1, U+e9, U+155, U+301;
 }
 
 @font-face {
