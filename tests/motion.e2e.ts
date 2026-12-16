@@ -58,6 +58,38 @@ test("phone: opening a movie fades its trailer in, as it does a poster", async (
   expect(trailer).toBeLessThan(1);
 });
 
+test("desktop: opening a movie fades its poster without overlapping route snapshots", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ ...devices["Desktop Chrome"], baseURL });
+  const page = await context.newPage();
+  await page.clock.setFixedTime(FIXTURE_MORNING);
+  await page.goto("/");
+  await app_started(page);
+  await page.evaluate(() => {
+    const record = { view_transitions: 0, poster_faded: false };
+    Object.assign(window, { route_motion: record });
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = ((...args: Parameters<typeof start>) => {
+      record.view_transitions++;
+      return start(...args);
+    }) as typeof document.startViewTransition;
+    document.addEventListener("transitionrun", (event) => {
+      if ((event.target as Element).classList.contains("poster-card") && event.propertyName === "opacity") {
+        record.poster_faded = true;
+      }
+    });
+  });
+
+  await page.locator("a[data-movie-id]").first().click();
+  await expect(page).toHaveURL(/\/movie\//);
+  await expect(page.locator(".poster-card").filter({ visible: true })).toHaveCount(1);
+  await expect(page.locator(".poster-card").filter({ visible: true })).toHaveCSS("opacity", "1");
+  const record = await page.evaluate(
+    () => (window as unknown as { route_motion: { view_transitions: number; poster_faded: boolean } }).route_motion
+  );
+  expect(record).toEqual({ view_transitions: 0, poster_faded: true });
+  await context.close();
+});
+
 // A page opened directly arrives prerendered; nothing on it fades in again
 // once the app starts.
 for (const path of ["/movie/verity", "/"]) {
