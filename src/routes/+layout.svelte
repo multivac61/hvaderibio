@@ -1,9 +1,8 @@
 <script lang="ts">
   import "../app.css";
   import { onMount } from "svelte";
-  import { afterNavigate, onNavigate } from "$app/navigation";
+  import { afterNavigate } from "$app/navigation";
   import { track_input_modality } from "#lib/input-modality.js";
-  import { can_view_transition } from "#lib/view-transition.js";
   import { stress_modes, ui_stress, type StressMode } from "#lib/ui-stress.svelte.js";
   import { replace_stress_query } from "#lib/stress-navigation.js";
 
@@ -46,19 +45,6 @@
     if (url.searchParams.get("data") === ui_stress.mode) return;
     url.searchParams.set("data", ui_stress.mode);
     void replace_stress_query(url);
-  });
-
-  onNavigate((navigation) => {
-    if (navigation.shallow || !can_view_transition()) return;
-    return new Promise((resolve) => {
-      document.documentElement.dataset.routeTransition = "";
-      const transition = document.startViewTransition(async () => {
-        resolve();
-        await navigation.complete;
-      });
-      const clear_route_transition = () => delete document.documentElement.dataset.routeTransition;
-      void transition.finished.then(clear_route_transition, clear_route_transition);
-    });
   });
 </script>
 

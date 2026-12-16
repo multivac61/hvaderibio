@@ -90,20 +90,8 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-/* Desktop view transitions (src/lib/view-transition.ts): posters move when
-   the programme reorders; route changes cross-fade without moving a poster
-   between two different page layouts. */
-html[data-route-transition] .movie-poster-image {
-  view-transition-name: none !important;
-}
-
-html[data-route-transition]::view-transition-group(root),
-html[data-route-transition]::view-transition-old(root),
-html[data-route-transition]::view-transition-new(root) {
-  animation-duration: 180ms;
-  animation-timing-function: var(--ease-out);
-}
-
+/* Programme reordering can move posters without layering two route snapshots.
+   A new movie page uses its own .fade-in content instead. */
 ::view-transition-group(*) {
   animation-duration: 250ms;
   animation-timing-function: var(--ease-in-out);

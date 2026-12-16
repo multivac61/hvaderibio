@@ -60,10 +60,9 @@ test("phone: the trailer goes to YouTube", async ({ page }) => {
   await expect(trailer).not.toHaveAttribute("target", /.*/);
 });
 
-// Opening a movie on a phone shows its trailer thumbnail first, fetched
-// from YouTube after the page itself. Until it has arrived the dark box and
-// play button hold its place; then it fades in whole rather than popping in
-// or drawing in strips as it decodes.
+// A direct movie visit has no index prefetch. Until its thumbnail arrives,
+// the dark box and play button hold its place; then it fades in whole rather
+// than popping in or drawing in strips as it decodes.
 test("phone: the trailer thumbnail fades in once it has loaded", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-10-03T09:00:00Z"));
   let release!: () => void;
@@ -74,12 +73,7 @@ test("phone: the trailer thumbnail fades in once it has loaded", async ({ page }
     await route.fulfill({ path: `static/${stand_in}`, contentType: "image/webp" });
   });
 
-  await page.goto("/");
-  await expect(page.getByRole("status")).toHaveText(/myndir?$/);
-  await page
-    .locator("a[data-movie-id]")
-    .filter({ has: page.getByAltText("Verity", { exact: true }) })
-    .tap();
+  await page.goto("/movie/verity", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "Verity" })).toBeVisible();
 
   const thumbnail = page.getByRole("link", { name: "Spila stiklu" }).filter({ visible: true }).locator("img");
