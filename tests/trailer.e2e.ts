@@ -61,9 +61,8 @@ test("phone: the trailer goes to YouTube", async ({ page }) => {
 });
 
 // A direct movie visit has no index prefetch. Until its thumbnail arrives,
-// the dark box and play button hold its place; then it fades in whole rather
-// than popping in or drawing in strips as it decodes.
-test("phone: the trailer thumbnail fades in once it has loaded", async ({ page }) => {
+// the dark box and play button hold its place; then the image appears at once.
+test("phone: the trailer thumbnail appears without a fade once loaded", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-10-03T09:00:00Z"));
   let release!: () => void;
   const held = new Promise<void>((resolve) => (release = resolve));
@@ -78,6 +77,7 @@ test("phone: the trailer thumbnail fades in once it has loaded", async ({ page }
 
   const thumbnail = page.getByRole("link", { name: "Spila stiklu" }).filter({ visible: true }).locator("img");
   await expect(thumbnail).toHaveCSS("opacity", "0");
+  await expect(thumbnail).toHaveCSS("transition-duration", "0s");
   release();
   await expect(thumbnail).toHaveCSS("opacity", "1");
 });
