@@ -7,6 +7,7 @@
   import MovieRatings, { META_SEPARATOR } from "#lib/MovieRatings.svelte";
   import CinemaShowtimeRow from "#lib/CinemaShowtimeRow.svelte";
   import PageMeta from "#lib/PageMeta.svelte";
+  import PosterTilt, { poster_tilt } from "#lib/PosterTilt.svelte";
   import { afterNavigate } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { is_keyboard_navigation } from "#lib/input-modality.js";
@@ -151,8 +152,8 @@
         {/if}
         <!-- Poster: always on desktop, on mobile only when there is no trailer.
              The blank source keeps hidden phones from downloading it. -->
-        <div class="poster-card relative rounded-md {youtube_id ? 'hidden md:block' : 'block'}">
-          <div class="relative h-full w-full rounded-[inherit] bg-neutral-900">
+        <div {@attach poster_tilt} data-hover-on-move class="poster-card relative rounded-md {youtube_id ? 'hidden md:block' : 'block'}">
+          <PosterTilt id={movie.id}>
             {#if poster_failed}
               <div class="flex aspect-2/3 w-full items-center justify-center rounded-md bg-neutral-900 p-6 text-center shadow-2xl">
                 <span class="line-clamp-4 text-lg font-medium wrap-anywhere text-neutral-300">{display_title}</span>
@@ -196,7 +197,7 @@
                 </picture>
               </div>
             {/if}
-          </div>
+          </PosterTilt>
         </div>
       </div>
 
