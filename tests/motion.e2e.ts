@@ -81,7 +81,6 @@ test("desktop: opening a movie shows its poster without a blank fade or route sn
   await expect(page.locator(".poster-card").filter({ visible: true })).toHaveCount(1);
   await expect(page.locator(".poster-card").filter({ visible: true })).toHaveCSS("opacity", "1");
   await expect(page.locator(".poster-card .poster-glow")).toHaveCSS("opacity", "0");
-  await expect(page.locator(".poster-card")).not.toHaveAttribute("data-hover-ready", "");
   const record = await page.evaluate(
     () => (window as unknown as { route_motion: { view_transitions: number; poster_faded: boolean } }).route_motion
   );

@@ -206,26 +206,26 @@
   @media (hover: hover) and (pointer: fine) {
     :global(.poster-card:hover:is(:not([data-hover-on-move]), [data-hover-ready])) {
       --lift: 1.03;
-    }
 
-    /* Under the mouse it follows almost at once; only settling back is eased. */
-    :global(.poster-card:hover:is(:not([data-hover-on-move]), [data-hover-ready])) .poster-tilt {
-      z-index: 20;
-      transition-duration: 60ms;
-    }
+      /* Under the mouse it follows almost at once; only settling back is eased. */
+      & .poster-tilt {
+        z-index: 20;
+        transition-duration: 60ms;
+      }
 
-    :global(.poster-card:hover:is(:not([data-hover-on-move]), [data-hover-ready])) .poster-tilt :global(img) {
-      filter: brightness(1.1);
-      box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.5);
-    }
+      & .poster-tilt :global(img) {
+        filter: brightness(1.1);
+        box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.5);
+      }
 
-    :global(.poster-card:hover:is(:not([data-hover-on-move]), [data-hover-ready])) .poster-glow {
-      background-image: var(--glow-image);
-      opacity: 0.7;
-    }
+      & .poster-glow {
+        background-image: var(--glow-image);
+        opacity: 0.7;
+      }
 
-    :global(.poster-card:hover:is(:not([data-hover-on-move]), [data-hover-ready])) .poster-glare {
-      opacity: 1;
+      & .poster-glare {
+        opacity: 1;
+      }
     }
   }
 
