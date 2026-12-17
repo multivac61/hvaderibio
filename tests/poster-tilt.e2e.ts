@@ -85,15 +85,24 @@ test("home page: the next poster glows, without leaning, as the mouse nears it",
   await page.context().close();
 });
 
-// A cursor left over the clicked grid card lands over the movie poster.
-// The detail image is static so it cannot create a second glow or scale-up.
-test("movie page: the poster stays still under the pointer", async ({ browser, baseURL }) => {
+// The detail poster responds to an intentional hover after navigation has
+// settled, without lighting itself just because the cursor was left there.
+test("movie page: the poster tilts and glows when the pointer moves", async ({ browser, baseURL }) => {
   const page = await desktop_page(browser, baseURL, "/movie/verity");
   const card = page.locator(".poster-card");
   const box = await card.boundingBox();
   if (!box) throw new Error("poster not laid out");
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(card).toHaveCSS("transform", "none");
-  await expect(card.locator(".poster-glow")).toHaveCount(0);
+  await expect(card).not.toHaveAttribute("data-hover-ready", "");
+  // A move before hydration has no listener yet; keep trying until one lands.
+  await expect(async () => {
+    await page.mouse.move(box.x + box.width / 4, box.y + box.height / 2);
+    await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2);
+    await expect(card).toHaveAttribute("data-hover-ready", "");
+  }).toPass();
+  await expect.poll(() => field(card)).toEqual({ tilt_y: 3, glow: 1 });
+  await expect(card.locator(".poster-glow")).toHaveCSS("opacity", "0.7");
+  await page.mouse.move(1, 1);
+  await expect(card).not.toHaveAttribute("data-hover-ready", "");
+  await expect(card.locator(".poster-glow")).toHaveCSS("opacity", "0");
   await page.context().close();
 });

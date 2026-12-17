@@ -43,19 +43,16 @@ async function prerendered_ids(page: Page, baseURL: string) {
   return ids;
 }
 
-test("phone: opening a movie fades its trailer in, as it does a poster", async ({ page }) => {
+test("phone: opening a movie shows its preloaded trailer without a fade", async ({ page }) => {
   await page.clock.setFixedTime(FIXTURE_MORNING);
   await watch_opacity(page, { trailer: "a[aria-label='Spila stiklu']" });
   await page.goto("/");
   await app_started(page);
-  await page
-    .locator("a[data-movie-id]")
-    .filter({ has: page.getByAltText("Verity", { exact: true }) })
-    .tap();
+  await page.getByRole("link", { name: "Verity", exact: true }).tap();
   await expect(page.getByRole("heading", { name: "Verity" })).toBeVisible();
   await page.waitForTimeout(600);
   const { trailer } = await lowest_opacity(page);
-  expect(trailer).toBeLessThan(1);
+  expect(trailer).toBe(1);
 });
 
 test("desktop: opening a movie shows its poster without a blank fade or route snapshot", async ({ browser, baseURL }) => {
@@ -83,7 +80,8 @@ test("desktop: opening a movie shows its poster without a blank fade or route sn
   await expect(page).toHaveURL(/\/movie\//);
   await expect(page.locator(".poster-card").filter({ visible: true })).toHaveCount(1);
   await expect(page.locator(".poster-card").filter({ visible: true })).toHaveCSS("opacity", "1");
-  await expect(page.locator(".poster-card .poster-glow")).toHaveCount(0);
+  await expect(page.locator(".poster-card .poster-glow")).toHaveCSS("opacity", "0");
+  await expect(page.locator(".poster-card")).not.toHaveAttribute("data-hover-ready", "");
   const record = await page.evaluate(
     () => (window as unknown as { route_motion: { view_transitions: number; poster_faded: boolean } }).route_motion
   );
@@ -220,8 +218,8 @@ test("the floating bar hides quicker than it shows", async ({ page }) => {
   expect(hiding).toBeLessThan(showing);
 });
 
-// Like the trailer thumbnail: a poster further down, still on its way,
-// waits in its dark box and fades in whole. Those on the first screen, and
+// A poster further down, still on its way, waits in its dark box and fades
+// in whole. Those on the first screen, and
 // any the browser already has, show at once.
 test("phone: posters below the first screen fade in once loaded", async ({ page, baseURL }) => {
   const ids = await prerendered_ids(page, baseURL!);

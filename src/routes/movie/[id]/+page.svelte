@@ -7,6 +7,7 @@
   import MovieRatings, { META_SEPARATOR } from "#lib/MovieRatings.svelte";
   import CinemaShowtimeRow from "#lib/CinemaShowtimeRow.svelte";
   import PageMeta from "#lib/PageMeta.svelte";
+  import PosterTilt, { poster_tilt } from "#lib/PosterTilt.svelte";
   import { afterNavigate } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { is_keyboard_navigation } from "#lib/input-modality.js";
@@ -123,7 +124,7 @@
         <!-- Mobile: Show trailer thumbnail if available, otherwise poster -->
         {#if youtube_id}
           <div
-            class="fade-in aspect-video overflow-hidden rounded-md bg-neutral-900 [--fade-in:260ms] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-white/90 md:hidden">
+            class="aspect-video overflow-hidden rounded-md bg-neutral-900 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-white/90 md:hidden">
             <!-- Phones hand the trailer to the YouTube app, which plays it best;
                  in the same tab, so without the app back still returns here. -->
             <a href="https://www.youtube.com/watch?v={youtube_id}" aria-label="Spila stiklu" class="group relative block h-full w-full">
@@ -136,7 +137,7 @@
                 loading="eager"
                 decoding="async"
                 {@attach reveal_on_load}
-                class="h-full w-full object-cover transition-opacity duration-200 ease-out data-loading:opacity-0" />
+                class="h-full w-full object-cover data-loading:opacity-0" />
               <div class="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors group-hover:bg-black/40">
                 <!-- Sinks when pressed, showing the tap landed while the YouTube app opens. -->
                 <div
@@ -151,8 +152,8 @@
         {/if}
         <!-- Poster: always on desktop, on mobile only when there is no trailer.
              The blank source keeps hidden phones from downloading it. -->
-        <div class="poster-card relative rounded-md {youtube_id ? 'hidden md:block' : 'block'}">
-          <div class="relative h-full w-full rounded-[inherit] bg-neutral-900">
+        <div {@attach poster_tilt} data-hover-on-move class="poster-card relative rounded-md {youtube_id ? 'hidden md:block' : 'block'}">
+          <PosterTilt id={movie.id}>
             {#if poster_failed}
               <div class="flex aspect-2/3 w-full items-center justify-center rounded-md bg-neutral-900 p-6 text-center shadow-2xl">
                 <span class="line-clamp-4 text-lg font-medium wrap-anywhere text-neutral-300">{display_title}</span>
@@ -196,7 +197,7 @@
                 </picture>
               </div>
             {/if}
-          </div>
+          </PosterTilt>
         </div>
       </div>
 
@@ -254,7 +255,7 @@
                 loading="lazy"
                 decoding="async"
                 {@attach reveal_on_load}
-                class="h-full w-full object-cover transition-opacity duration-200 ease-out data-loading:opacity-0" />
+                class="h-full w-full object-cover data-loading:opacity-0" />
               <div class="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors group-hover:bg-black/40">
                 <div
                   class="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 transition-transform duration-150 ease-out group-hover:scale-110 group-active:scale-[0.97] motion-reduce:group-hover:scale-100 motion-reduce:group-active:scale-100">

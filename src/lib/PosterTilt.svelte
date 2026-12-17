@@ -68,6 +68,9 @@
     // One update a frame, however often the mouse reports.
     const track = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
+      // A clicked grid card can leave the pointer over the destination
+      // poster. Wait for actual movement before lighting that new card.
+      if (field.hasAttribute("data-hover-on-move")) field.dataset.hoverReady = "";
       pointer = { x: event.clientX, y: event.clientY };
       frame ||= requestAnimationFrame(update);
     };
@@ -77,6 +80,7 @@
       frame = 0;
       pointer = null;
       placed = null;
+      delete field.dataset.hoverReady;
       for (const card of lit) darken(card);
       lit = [];
     };
@@ -200,27 +204,27 @@
   /* iOS Safari can turn a touch into a sticky :hover and require a second tap.
      Keep hover selectors entirely outside coarse-pointer devices. */
   @media (hover: hover) and (pointer: fine) {
-    :global(.poster-card:hover) {
+    :global(.poster-card:hover:is(:not([data-hover-on-move]), [data-hover-ready])) {
       --lift: 1.03;
     }
 
     /* Under the mouse it follows almost at once; only settling back is eased. */
-    :global(.poster-card:hover) .poster-tilt {
+    :global(.poster-card:hover:is(:not([data-hover-on-move]), [data-hover-ready])) .poster-tilt {
       z-index: 20;
       transition-duration: 60ms;
     }
 
-    :global(.poster-card:hover) .poster-tilt :global(img) {
+    :global(.poster-card:hover:is(:not([data-hover-on-move]), [data-hover-ready])) .poster-tilt :global(img) {
       filter: brightness(1.1);
       box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.5);
     }
 
-    :global(.poster-card:hover) .poster-glow {
+    :global(.poster-card:hover:is(:not([data-hover-on-move]), [data-hover-ready])) .poster-glow {
       background-image: var(--glow-image);
       opacity: 0.7;
     }
 
-    :global(.poster-card:hover) .poster-glare {
+    :global(.poster-card:hover:is(:not([data-hover-on-move]), [data-hover-ready])) .poster-glare {
       opacity: 1;
     }
   }
