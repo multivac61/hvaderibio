@@ -68,10 +68,14 @@
     // One update a frame, however often the mouse reports.
     const track = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
-      // A clicked grid card can leave the pointer over the destination
-      // poster. Wait for actual movement before lighting that new card.
-      if (field.hasAttribute("data-hover-on-move")) field.dataset.hoverReady = "";
+      const previous = pointer;
       pointer = { x: event.clientX, y: event.clientY };
+      // Route and layout changes can replay a move at the old coordinates.
+      // A detail poster needs a changed position before it lights up.
+      if (field.hasAttribute("data-hover-on-move") && !field.hasAttribute("data-hover-ready")) {
+        if (!previous || (previous.x === pointer.x && previous.y === pointer.y)) return;
+        field.dataset.hoverReady = "";
+      }
       frame ||= requestAnimationFrame(update);
     };
 

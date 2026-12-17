@@ -1,8 +1,8 @@
 ---- MODULE Picker ----
 \* The desktop programme picker panel (src/lib/ProgrammePicker.svelte, presentation
-\* "header" or "inline"), the completion runs of bits-ui 2.22's PresenceManager, the
+\* "header" or "inline"), the completion runs of bits-ui's PresenceManager, the
 \* coalescing in src/lib/view-transition.ts, and the movie page's "Hreinsa val".
-\* Untimed: any enabled step may come next. See README.md.
+\* Untimed: any enabled step may come next. Focus and phone behavior are outside this model.
 EXTENDS TLC
 CONSTANTS Cinemas, Days, DefaultCinema, DefaultDay, None,
           Shipped,       \* TRUE: the code as shipped; FALSE: the code before (the control)

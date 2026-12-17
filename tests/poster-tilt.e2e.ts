@@ -103,3 +103,31 @@ test("movie page: the poster tilts and glows when the pointer moves", async ({ b
   await expect(card.locator(".poster-glow")).toHaveCSS("opacity", "0");
   await page.context().close();
 });
+
+test("movie page: same-position pointer events do not arm hover", async ({ browser, baseURL }) => {
+  const page = await desktop_page(browser, baseURL, "/movie/verity");
+  const card = page.locator(".poster-card");
+  const box = await card.boundingBox();
+  if (!box) throw new Error("poster not laid out");
+
+  // First prove the attachment is active, then reset readiness as on arrival.
+  await expect(async () => {
+    await page.mouse.move(box.x + box.width / 4, box.y + box.height / 2);
+    await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2);
+    expect((await field(card)).glow).toBe(1);
+  }).toPass();
+  await page.mouse.move(1, 1);
+  await expect.poll(async () => (await field(card)).glow).toBe(0);
+
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  for (let i = 0; i < 2; i++) {
+    await card.dispatchEvent("pointermove", { pointerType: "mouse", clientX: x, clientY: y });
+  }
+  await expect(card).not.toHaveAttribute("data-hover-ready");
+  expect(await field(card)).toEqual({ tilt_y: 0, glow: 0 });
+
+  await page.mouse.move(x + box.width / 4, y);
+  await expect.poll(async () => (await field(card)).glow).toBe(1);
+  await page.context().close();
+});

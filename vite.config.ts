@@ -7,6 +7,7 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     sveltekit({
+      compilerOptions: { runes: true },
       // Every page is prerendered, so Pages serves the build as plain files.
       // Paths with no page, such as a movie no longer showing, get 404.html,
       // which renders the error page in the browser.

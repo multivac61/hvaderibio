@@ -65,7 +65,7 @@
 <div class="bg-pick-ink/[0.06] rounded-[14px] p-1.5">
   <div bind:this={row} role="radiogroup" aria-label={label} class="relative flex">
     {#each items as item, i (item.value)}
-      {@const active = item.value === selected}
+      {const active = $derived(item.value === selected)}
       <!-- The button answers touches 8px above and below what it draws, so
            a finger need not land on a thin strip. -->
       <button
