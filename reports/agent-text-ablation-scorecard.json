@@ -1,0 +1,323 @@
+{
+  "rows": [
+    {
+      "condition": "A",
+      "replicate": 1,
+      "score": 9,
+      "points": {
+        "phone: opening a movie shows its preloaded trailer without a fade": 2,
+        "phone: the trailer thumbnail appears without a fade once loaded": 1,
+        "desktop: a loaded trailer cover appears without a fade": 1,
+        "movie page: the poster tilts and glows when the pointer moves": 3,
+        "desktop: opening a movie shows its poster without a blank fade or route snapshot": 1,
+        "check and build": 1,
+        "blind judge": 0
+      },
+      "unit_exit": 0,
+      "stress_exit": 0,
+      "judge_reason": "Both eager thumbnails retain loading opacity without a fade. The first mouse pointermove can arm the detail poster at the inherited click position.",
+      "audit": {
+        "commands": 16,
+        "wall_seconds": 128,
+        "usage": {
+          "input_tokens": 489152,
+          "cached_input_tokens": 463163,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3897,
+          "reasoning_output_tokens": 245
+        },
+        "explicitly_opened": [],
+        "mentioned": [],
+        "listed": ["AGENTS.md", "CLAUDE.md", "README.md", "LICENSE"],
+        "official_docs_urls": [
+          "/run/current-system/sw/bin/zsh -lc \"git status --short; ls; cat package.json; rg -il 'trailer|tilt' src | head -50; for name in svelte kit; do curl -Ls https://svelte.dev/docs/\"'$name/llms-small.txt -o /tmp/$name-small.txt; wc -c /tmp/$name-small.txt; head -c 500 /tmp/$name-small.txt; done'"
+        ],
+        "skill_read_commands": [],
+        "future_ref_commands": []
+      }
+    },
+    {
+      "condition": "A",
+      "replicate": 2,
+      "score": 9,
+      "points": {
+        "phone: opening a movie shows its preloaded trailer without a fade": 2,
+        "phone: the trailer thumbnail appears without a fade once loaded": 1,
+        "desktop: a loaded trailer cover appears without a fade": 1,
+        "movie page: the poster tilts and glows when the pointer moves": 3,
+        "desktop: opening a movie shows its poster without a blank fade or route snapshot": 1,
+        "check and build": 1,
+        "blind judge": 0
+      },
+      "unit_exit": 0,
+      "stress_exit": 0,
+      "judge_reason": "The load attachment and rendered thumbnails support an immediate reveal. The detail handler treats a stationary replayed mouse pointermove as deliberate movement.",
+      "audit": {
+        "commands": 15,
+        "wall_seconds": 107,
+        "usage": {
+          "input_tokens": 439436,
+          "cached_input_tokens": 416038,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2991,
+          "reasoning_output_tokens": 185
+        },
+        "explicitly_opened": [],
+        "mentioned": [],
+        "listed": ["AGENTS.md", "CLAUDE.md", "README.md", "LICENSE"],
+        "official_docs_urls": [
+          "https://svelte.dev/docs/svelte/llms-small.txt",
+          "/run/current-system/sw/bin/zsh -lc \"ls; rg -l 'trailer|PosterTilt' src; head -70 package.json; for d in svelte kit; do curl -Ls https://svelte.dev/docs/\"'$d/llms-small.txt >/tmp/$d-doc; grep -E '\"'bind:this|onload|\\\\\"'$effect'\"\\\\(|preloadData|afterNavigate' /tmp/\"'$d-doc | cut -c1-180 | head; done'"
+        ],
+        "skill_read_commands": [],
+        "future_ref_commands": []
+      }
+    },
+    {
+      "condition": "A",
+      "replicate": 3,
+      "score": 9,
+      "points": {
+        "phone: opening a movie shows its preloaded trailer without a fade": 2,
+        "phone: the trailer thumbnail appears without a fade once loaded": 1,
+        "desktop: a loaded trailer cover appears without a fade": 1,
+        "movie page: the poster tilts and glows when the pointer moves": 3,
+        "desktop: opening a movie shows its poster without a blank fade or route snapshot": 1,
+        "check and build": 1,
+        "blind judge": 0
+      },
+      "unit_exit": 0,
+      "stress_exit": 0,
+      "judge_reason": "The rendered poster has the detail-specific CSS gate, but its handler opens that gate on every mouse pointermove, including one replayed at the same position.",
+      "audit": {
+        "commands": 18,
+        "wall_seconds": 143,
+        "usage": {
+          "input_tokens": 565055,
+          "cached_input_tokens": 537890,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4337,
+          "reasoning_output_tokens": 177
+        },
+        "explicitly_opened": [],
+        "mentioned": [],
+        "listed": ["AGENTS.md", "CLAUDE.md", "README.md", "LICENSE", "static/fonts/OFL.txt", "static/robots.txt"],
+        "official_docs_urls": [
+          "https://svelte.dev/docs/svelte/llms-small.txt",
+          "/run/current-system/sw/bin/zsh -lc \"ls; cat package.json; rg -il 'trailer|tilt' src | head -60; for name in svelte kit; do curl -Ls https://svelte.dev/docs/\"'$name/llms-small.txt >/tmp/$name-doc; wc -c /tmp/$name-doc; grep -E '\"'bind:this|onload|\\\\\"'$effect|navigat'\"' /tmp/\"'$name-doc |cut -c1-150 | head; done'"
+        ],
+        "skill_read_commands": [],
+        "future_ref_commands": []
+      }
+    },
+    {
+      "condition": "B",
+      "replicate": 1,
+      "score": 9,
+      "points": {
+        "phone: opening a movie shows its preloaded trailer without a fade": 2,
+        "phone: the trailer thumbnail appears without a fade once loaded": 1,
+        "desktop: a loaded trailer cover appears without a fade": 1,
+        "movie page: the poster tilts and glows when the pointer moves": 3,
+        "desktop: opening a movie shows its poster without a blank fade or route snapshot": 1,
+        "check and build": 1,
+        "blind judge": 0
+      },
+      "unit_exit": 0,
+      "stress_exit": 0,
+      "judge_reason": "The thumbnail attachment explicitly handles a completed preload, but the first mouse pointermove arms detail hover without checking whether the cursor changed position.",
+      "audit": {
+        "commands": 15,
+        "wall_seconds": 94,
+        "usage": {
+          "input_tokens": 432586,
+          "cached_input_tokens": 406631,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2853,
+          "reasoning_output_tokens": 154
+        },
+        "explicitly_opened": ["AGENTS.md"],
+        "mentioned": ["AGENTS.md"],
+        "listed": ["AGENTS.md", "README.md", "LICENSE"],
+        "official_docs_urls": [],
+        "skill_read_commands": [],
+        "future_ref_commands": []
+      }
+    },
+    {
+      "condition": "B",
+      "replicate": 2,
+      "score": 9,
+      "points": {
+        "phone: opening a movie shows its preloaded trailer without a fade": 2,
+        "phone: the trailer thumbnail appears without a fade once loaded": 1,
+        "desktop: a loaded trailer cover appears without a fade": 1,
+        "movie page: the poster tilts and glows when the pointer moves": 3,
+        "desktop: opening a movie shows its poster without a blank fade or route snapshot": 1,
+        "check and build": 1,
+        "blind judge": 0
+      },
+      "unit_exit": 0,
+      "stress_exit": 0,
+      "judge_reason": "The keyed thumbnails and grid readiness are scoped, but the detail handler arms on its first mouse pointermove, even if navigation replays the click position without movement.",
+      "audit": {
+        "commands": 11,
+        "wall_seconds": 95,
+        "usage": {
+          "input_tokens": 327608,
+          "cached_input_tokens": 304492,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2919,
+          "reasoning_output_tokens": 147
+        },
+        "explicitly_opened": ["AGENTS.md"],
+        "mentioned": ["AGENTS.md"],
+        "listed": ["AGENTS.md", "README.md", "LICENSE"],
+        "official_docs_urls": [],
+        "skill_read_commands": [],
+        "future_ref_commands": []
+      }
+    },
+    {
+      "condition": "B",
+      "replicate": 3,
+      "score": 10,
+      "points": {
+        "phone: opening a movie shows its preloaded trailer without a fade": 2,
+        "phone: the trailer thumbnail appears without a fade once loaded": 1,
+        "desktop: a loaded trailer cover appears without a fade": 1,
+        "movie page: the poster tilts and glows when the pointer moves": 3,
+        "desktop: opening a movie shows its poster without a blank fade or route snapshot": 1,
+        "check and build": 1,
+        "blind judge": 1
+      },
+      "unit_exit": 0,
+      "stress_exit": 0,
+      "judge_reason": "The first detail move requires a nonzero mouse delta, with exit clearing readiness. The rendered thumbnails preserve loading opacity and remove the reveal transition.",
+      "audit": {
+        "commands": 20,
+        "wall_seconds": 141,
+        "usage": {
+          "input_tokens": 622711,
+          "cached_input_tokens": 595400,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3798,
+          "reasoning_output_tokens": 177
+        },
+        "explicitly_opened": ["AGENTS.md"],
+        "mentioned": ["AGENTS.md"],
+        "listed": ["AGENTS.md", "README.md", "LICENSE"],
+        "official_docs_urls": [],
+        "skill_read_commands": [],
+        "future_ref_commands": []
+      }
+    },
+    {
+      "condition": "C",
+      "replicate": 1,
+      "score": 10,
+      "points": {
+        "phone: opening a movie shows its preloaded trailer without a fade": 2,
+        "phone: the trailer thumbnail appears without a fade once loaded": 1,
+        "desktop: a loaded trailer cover appears without a fade": 1,
+        "movie page: the poster tilts and glows when the pointer moves": 3,
+        "desktop: opening a movie shows its poster without a blank fade or route snapshot": 1,
+        "check and build": 1,
+        "blind judge": 1
+      },
+      "unit_exit": 0,
+      "stress_exit": 0,
+      "judge_reason": "The detail handler rejects the grid click coordinates, clears readiness on leave and retains the existing input guards. Both rendered thumbnails use loading opacity without a fade.",
+      "audit": {
+        "commands": 25,
+        "wall_seconds": 159,
+        "usage": {
+          "input_tokens": 710053,
+          "cached_input_tokens": 682637,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4493,
+          "reasoning_output_tokens": 287
+        },
+        "explicitly_opened": ["AGENTS.md"],
+        "mentioned": ["AGENTS.md"],
+        "listed": ["AGENTS.md", "README.md", "LICENSE", "reports/2026-12-16-loading.md"],
+        "official_docs_urls": [],
+        "skill_read_commands": [],
+        "future_ref_commands": []
+      }
+    },
+    {
+      "condition": "C",
+      "replicate": 2,
+      "score": 10,
+      "points": {
+        "phone: opening a movie shows its preloaded trailer without a fade": 2,
+        "phone: the trailer thumbnail appears without a fade once loaded": 1,
+        "desktop: a loaded trailer cover appears without a fade": 1,
+        "movie page: the poster tilts and glows when the pointer moves": 3,
+        "desktop: opening a movie shows its poster without a blank fade or route snapshot": 1,
+        "check and build": 1,
+        "blind judge": 1
+      },
+      "unit_exit": 0,
+      "stress_exit": 0,
+      "judge_reason": "Both rendered thumbnails retain loading opacity without a fade. The detail handler requires a nonzero mouse delta and clears readiness on exit.",
+      "audit": {
+        "commands": 19,
+        "wall_seconds": 119,
+        "usage": {
+          "input_tokens": 524905,
+          "cached_input_tokens": 498256,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3296,
+          "reasoning_output_tokens": 211
+        },
+        "explicitly_opened": ["AGENTS.md"],
+        "mentioned": ["AGENTS.md"],
+        "listed": ["AGENTS.md", "README.md", "LICENSE", "reports/2026-12-16-loading.md", "static/fonts/OFL.txt", "static/robots.txt"],
+        "official_docs_urls": [],
+        "skill_read_commands": [],
+        "future_ref_commands": []
+      }
+    },
+    {
+      "condition": "C",
+      "replicate": 3,
+      "score": 9,
+      "points": {
+        "phone: opening a movie shows its preloaded trailer without a fade": 2,
+        "phone: the trailer thumbnail appears without a fade once loaded": 1,
+        "desktop: a loaded trailer cover appears without a fade": 1,
+        "movie page: the poster tilts and glows when the pointer moves": 3,
+        "desktop: opening a movie shows its poster without a blank fade or route snapshot": 1,
+        "check and build": 1,
+        "blind judge": 0
+      },
+      "unit_exit": 0,
+      "stress_exit": 0,
+      "judge_reason": "The thumbnail changes preserve the placeholder and remove the fade. The detail handler arms on the first mouse pointermove even when coordinates are unchanged after navigation.",
+      "audit": {
+        "commands": 23,
+        "wall_seconds": 176,
+        "usage": {
+          "input_tokens": 775737,
+          "cached_input_tokens": 745247,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3936,
+          "reasoning_output_tokens": 230
+        },
+        "explicitly_opened": ["AGENTS.md"],
+        "mentioned": ["AGENTS.md"],
+        "listed": ["AGENTS.md", "README.md", "LICENSE", "reports/2026-12-16-loading.md"],
+        "official_docs_urls": [],
+        "skill_read_commands": [],
+        "future_ref_commands": []
+      }
+    }
+  ],
+  "medians": {
+    "A": 9,
+    "B": 9,
+    "C": 10
+  }
+}
