@@ -30,6 +30,10 @@ export default defineConfig(
   {
     files: ["**/*.svelte", "**/*.svelte.ts"],
 
+    rules: {
+      "svelte/no-at-const-tags": "error",
+    },
+
     languageOptions: {
       parserOptions: {
         parser: ts.parser,

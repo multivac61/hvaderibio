@@ -49,6 +49,18 @@
           checks = {
             formatting = treefmtEval.config.build.check self;
             package = hvaderibio;
+            picker-model =
+              pkgs.runCommand "picker-model-check"
+                {
+                  nativeBuildInputs = [
+                    pkgs.bash
+                    pkgs.tlaplus
+                  ];
+                }
+                ''
+                  bash ${./specs/picker}/check.sh
+                  touch $out
+                '';
             # Type checks, lint and unit tests need the whole tree, not just
             # the files the site is built from.
             npm = hvaderibio.overrideAttrs {
