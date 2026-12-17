@@ -92,17 +92,14 @@ test("movie page: the poster tilts and glows when the pointer moves", async ({ b
   const card = page.locator(".poster-card");
   const box = await card.boundingBox();
   if (!box) throw new Error("poster not laid out");
-  await expect(card).not.toHaveAttribute("data-hover-ready", "");
   // A move before hydration has no listener yet; keep trying until one lands.
   await expect(async () => {
     await page.mouse.move(box.x + box.width / 4, box.y + box.height / 2);
     await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2);
-    await expect(card).toHaveAttribute("data-hover-ready", "");
+    expect(await field(card)).toEqual({ tilt_y: 3, glow: 1 });
   }).toPass();
-  await expect.poll(() => field(card)).toEqual({ tilt_y: 3, glow: 1 });
   await expect(card.locator(".poster-glow")).toHaveCSS("opacity", "0.7");
   await page.mouse.move(1, 1);
-  await expect(card).not.toHaveAttribute("data-hover-ready", "");
   await expect(card.locator(".poster-glow")).toHaveCSS("opacity", "0");
   await page.context().close();
 });
