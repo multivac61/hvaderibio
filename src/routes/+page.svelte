@@ -191,7 +191,7 @@
 <footer class="mt-10 mb-24 text-center text-sm sm:hidden">
   <a
     href={resolve("/um")}
-    class="inline-block rounded-md px-3 py-2 text-neutral-400 transition-[color,scale] duration-150 ease-out hover:text-white active:scale-[0.97] active:text-white motion-reduce:active:scale-100">
+    class="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-neutral-400 transition-[color,scale] duration-150 ease-out select-none hover:text-white active:scale-[0.97] active:text-white motion-reduce:active:scale-100">
     Um síðuna
   </a>
 </footer>

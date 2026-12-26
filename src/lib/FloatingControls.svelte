@@ -80,8 +80,9 @@
      tap beside the pill belongs to the poster underneath. -->
 <!-- Placed from the top by the small viewport, the screen with Safari's
      toolbar out: the bar stays on one spot as the toolbar comes and goes,
-     rather than riding up and down with it. -->
-<div class="fixed inset-x-0 top-[calc(100svh-4.5rem)] z-40 h-0 sm:hidden">
+     rather than riding up and down with it. Leave room below the pill for
+     the home indicator when the safe inset exceeds the usual gap. -->
+<div class="fixed inset-x-0 top-[calc(100svh-2.75rem-max(1.75rem,env(safe-area-inset-bottom,0px)+8px))] z-40 h-0 sm:hidden">
   <div
     bind:this={bar}
     data-floating-bar
