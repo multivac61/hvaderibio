@@ -112,6 +112,24 @@ describe("programme", () => {
     expect(purchase_urls(rows)).toEqual(["https://example.com/evening"]);
   });
 
+  test("includes the entire current hour and assigns offset timestamps to the Reykjavik day", () => {
+    const selected = movie(1, {
+      "0": [
+        showtime("2026-12-31T17:59:59.999Z", "https://example.com/early"),
+        showtime("2026-12-31T18:00:00.000Z", "https://example.com/current"),
+        showtime("2027-01-01T00:30:00+01:00", "https://example.com/late"),
+        showtime("2027-01-01T00:00:00.000Z", "https://example.com/midnight"),
+      ],
+    });
+    const now = new Date("2026-12-31T18:59:59.999Z");
+
+    expect(purchase_urls(get_movie_programme(selected, "0", ["Cinema"], now))).toEqual([
+      "https://example.com/current",
+      "https://example.com/late",
+    ]);
+    expect(purchase_urls(get_movie_programme(selected, "1", ["Cinema"], now))).toEqual(["https://example.com/midnight"]);
+  });
+
   test("keeps the evening's showtimes listed late at night", () => {
     const selected = movie(1, { "0": [showtime("2026-09-03T21:10:00.000Z", "https://example.com/late")] });
 
