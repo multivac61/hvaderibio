@@ -169,3 +169,23 @@ test("a tab come back to later shows the programme as of then", async ({ page })
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await expect(page.getByRole("status")).not.toHaveText(before!);
 });
+
+test("a day off offers the next programme without changing the cinema", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-10-02T09:00:00Z"));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Sjá sýningar á morgun" }).tap();
+  await app_started(page);
+  await expect(page.locator("#select-cinemas")).toContainText("Á morgun");
+  await expect(page.locator("#select-cinemas")).toContainText("Höfuðborgarsvæðið");
+  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(0);
+});
+
+test("the greeting follows the selected Icelandic day across midnight", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-23T23:30:00Z"));
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Engar sýningar fundust" })).toBeVisible();
+  await page.locator("#select-cinemas").tap();
+  await page.getByRole("radio", { name: "Á morgun" }).tap();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("heading", { name: "Gleðileg jól!" })).toBeVisible();
+});
