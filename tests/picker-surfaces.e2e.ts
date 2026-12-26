@@ -361,3 +361,18 @@ test("phone: the bottom edge stays solid under the glass sheet while it rises", 
   await page.keyboard.press("Escape");
   await expect.poll(() => page.evaluate(() => (window as unknown as { sheet_when_floor_left?: boolean }).sheet_when_floor_left)).toBe(true);
 });
+
+for (const width of [320, 390]) {
+  test(`phone: enlarged text keeps every day reachable at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await open_home(page, new Date("2026-10-04T09:00:00Z"));
+    await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+    await page.locator("#select-cinemas").tap();
+    const row = page.getByRole("radiogroup", { name: "Veldu dag" });
+    await expect(row).toBeVisible();
+    expect(await row.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    const last = row.getByRole("radio").last();
+    await last.tap();
+    await expect(last).toBeChecked();
+  });
+}

@@ -89,7 +89,7 @@
     onfocusin={() => {
       if (keyboard_inside()) hidden = false;
     }}
-    class="pointer-events-none flex w-full justify-center px-4 pb-3 *:pointer-events-auto">
+    class="pointer-events-none flex w-full justify-center px-[min(1rem,5vw)] pb-3 *:pointer-events-auto">
     <ProgrammeControls {cinemaOptions} presentation="floating" {id} />
   </div>
 </div>
@@ -102,6 +102,17 @@
      keeps it clear of the edge itself (Safari's toolbar, above). Showing and
      hiding answer the scroll, so both are short and move together, and it
      leaves faster than it comes. */
+  /* The label uses a fixed font size. Keep its decorations proportional
+     when enlarged root spacing would squeeze out the selected cinema. */
+  [data-floating-bar] > :global(button) {
+    gap: min(0.5rem, 2.5vw);
+    padding-inline: min(1rem, 5vw);
+  }
+  [data-floating-bar] :global(svg) {
+    max-width: 1.1em;
+    height: auto;
+  }
+
   [data-floating-bar] > :global(*) {
     transition:
       opacity 220ms cubic-bezier(0.23, 1, 0.32, 1),
