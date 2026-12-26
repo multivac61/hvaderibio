@@ -51,8 +51,18 @@ const CONCURRENCY = 4;
 // Movie pages are slow to generate and rarely change; refresh them daily.
 const MOVIE_DETAILS_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
+// On a closed day the active date is the only evidence that the upstream
+// returned the requested programme. A blank page or unparsed film is a failure.
+function empty_listing(document: Document | undefined, day: number, expected: string) {
+  if (!document || document.querySelector(".stimar, .movie_title, .st-showtime-link, [data-showtime]")) return false;
+  const label = document.querySelector(`#daypicker .active a[href="?dagur=${day}"] .date`)?.textContent;
+  const [, month, date] = expected.split("-");
+  const months = ["jan", "feb", "mar", "apr", "maí", "jún", "júl", "ágú", "sep", "okt", "nóv", "des"];
+  return label?.toLowerCase().replace(/[.\s]/g, "") === date + months[Number(month) - 1];
+}
+
 /** Reject an upstream listing served for the wrong day before it replaces a usable catalog. */
-export function assert_listing_dates(showtimes: ReadonlyMap<number, ShowtimesByDay>, now: Date) {
+export function assert_listing_dates(showtimes: ReadonlyMap<number, ShowtimesByDay>, now: Date, listings: readonly Document[] = []) {
   for (let day = 0; day < DAYS_SHOWN; day++) {
     const expected = reykjavik_date_after(now, day);
     const dates = new Set(
@@ -60,8 +70,8 @@ export function assert_listing_dates(showtimes: ReadonlyMap<number, ShowtimesByD
         Object.values(by_day[day] ?? {}).flatMap((times) => times.map(({ time }) => time.slice(0, 10)))
       )
     );
-    if (day === 0 && dates.size === 0) {
-      throw new Error(`Today's listing has no showtimes for ${expected}`);
+    if (dates.size === 0 && (day === 0 || showtimes.size === 0) && !empty_listing(listings[day], day, expected)) {
+      throw new Error(`Cannot verify empty listing ?dagur=${day} for ${expected}`);
     }
     if (dates.size > 0 && (dates.size !== 1 || !dates.has(expected))) {
       throw new Error(`Listing ?dagur=${day} has showtimes for ${[...dates].join(", ")}; expected ${expected}`);
@@ -134,7 +144,11 @@ export async function refresh_movie_catalog() {
   const { movieIds, showtimes } = parse_listings(listings);
   const scrape_time = new Date();
   const today = reykjavik_date(scrape_time);
-  assert_listing_dates(showtimes, scrape_time);
+  assert_listing_dates(showtimes, scrape_time, listings);
+  if (showtimes.size === 0) {
+    await fs.writeFile(path.resolve(staticDirectory, "movies.json"), "[]");
+    return;
+  }
   console.log(
     `Found ${movieIds.length} movies with ${[...showtimes.values()].flatMap((days) => Object.values(days).flatMap(Object.values)).flat().length} showtimes`
   );
