@@ -21,20 +21,27 @@
 
   let failed_id = $state<number | null>(null);
   const failed = $derived(failed_id === movie.id);
-  let touchStart: { x: number; y: number } | null = null;
+  let touchStart: Touch | null = null;
 
   const handleTouchStart = (event: TouchEvent) => {
-    const touch = event.touches[0];
-    touchStart = touch ? { x: touch.clientX, y: touch.clientY } : null;
+    touchStart = event.touches.length === 1 ? event.touches[0] : null;
+  };
+
+  const isTap = (touch: Touch) =>
+    touchStart &&
+    touch.identifier === touchStart.identifier &&
+    Math.hypot(touch.clientX - touchStart.clientX, touch.clientY - touchStart.clientY) < 10;
+
+  // A pinch or a drag can finish right where it started. Once the finger
+  // leaves the tap area, coming back must not open the movie.
+  const handleTouchMove = (event: TouchEvent) => {
+    if (event.touches.length !== 1 || !isTap(event.touches[0])) touchStart = null;
   };
 
   const handleTouchEnd = (event: TouchEvent) => {
-    const touch = event.changedTouches[0];
-    if (!touchStart || !touch) return;
-
-    const movement = Math.hypot(touch.clientX - touchStart.x, touch.clientY - touchStart.y);
+    const tap = event.touches.length === 0 && event.changedTouches.length === 1 && isTap(event.changedTouches[0]);
     touchStart = null;
-    if (movement >= 10) return;
+    if (!tap) return;
 
     // iOS Safari can retain the previously tapped link's hover state after
     // history navigation and consume the next synthetic click. Navigate from
@@ -52,6 +59,7 @@
   onfocus={() => preload_detail_poster(poster_id)}
   onkeydown={open_on_space}
   ontouchstart={handleTouchStart}
+  ontouchmove={handleTouchMove}
   ontouchend={handleTouchEnd}
   ontouchcancel={() => (touchStart = null)}
   class="movie-poster-card poster-card relative block aspect-2/3 w-full touch-manipulation overflow-visible rounded-lg"
