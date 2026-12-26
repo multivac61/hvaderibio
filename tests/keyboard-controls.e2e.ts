@@ -16,6 +16,10 @@ async function open_picker(page: Page, pill: string) {
   await expect(page.locator(pill)).toBeVisible();
   await page.locator(pill).focus();
   await page.keyboard.press("Enter");
+  // A focused radio must be visible even if the next key lands immediately.
+  const surface = page.locator(".programme-panel-clip, [data-dialog-content]");
+  await expect(surface).toHaveCSS("transition-duration", "0s");
+  await expect(page.locator("html")).not.toHaveAttribute("data-sheet-pushed");
   await expect(page.getByRole("radiogroup", { name: "Veldu dag" }).filter({ visible: true })).toBeVisible();
 }
 

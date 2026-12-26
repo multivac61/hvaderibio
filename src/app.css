@@ -136,6 +136,14 @@ html[data-keyboard-input] .fade-in {
   }
 }
 
+/* Focus moves as soon as the picker opens. Keyboard users need to see
+   the focused choice immediately, including when switching from touch. */
+html[data-keyboard-input] :is([data-floating-bar] > button, [data-dialog-overlay], [data-dialog-content], .programme-panel),
+html[data-keyboard-input] .programme-panel::before,
+html[data-keyboard-input] :is([data-dialog-content], .programme-panel) * {
+  transition: none;
+}
+
 /* A still night sky behind every page, drawn by src/draw-stars.ts. It is the
    page's own background rather than a fixed element: iOS Safari tints its
    toolbar from fixed elements at the bottom edge. iOS also ignores the fixed

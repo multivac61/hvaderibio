@@ -51,7 +51,10 @@
     if (!open || !panel) return;
     const target = panel;
     const frame = requestAnimationFrame(() =>
-      target.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })
+      target.scrollIntoView({
+        block: "nearest",
+        behavior: is_keyboard_navigation() || matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      })
     );
     return () => cancelAnimationFrame(frame);
   });
