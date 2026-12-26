@@ -1,17 +1,13 @@
 {
   description = "Hvað er í bíó?";
-
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs?ref=nixos-unstable";
-    treefmt-nix.url = "github:numtide/treefmt-nix";
-    treefmt-nix.inputs.nixpkgs.follows = "nixpkgs";
+  inputs.nixpkgs = {
+    url = "github:NixOS/nixpkgs?ref=nixos-unstable";
   };
 
   outputs =
     {
       self,
       nixpkgs,
-      treefmt-nix,
       systems,
     }:
     let
@@ -22,32 +18,65 @@
         _system: pkgs:
         let
           hvaderibio = pkgs.callPackage ./package.nix { };
-          treefmtEval = treefmt-nix.lib.evalModule pkgs {
-            programs.deadnix.enable = true;
-            programs.nixfmt.enable = true;
-
-            programs.shellcheck.enable = true;
-            programs.shfmt.enable = true;
-
-            settings.formatter.shfmt.includes = [ "*.envrc" ];
-
-            settings.global.excludes = [
-              "*.png"
-              "*.jpg"
-              "*.zip"
-              "*.touchosc"
-              "*.pdf"
-              "*.svg"
-              "*.ico"
-              "*.webp"
-              "*.gif"
-            ];
+          shellFiles = [
+            "*.sh"
+            "*.bash"
+            "*.envrc"
+            "*.envrc.*"
+          ];
+          formatter = pkgs.treefmt.withConfig {
+            settings = {
+              tree-root-file = "flake.nix";
+              formatter = {
+                deadnix = {
+                  command = pkgs.lib.getExe pkgs.deadnix;
+                  includes = [ "*.nix" ];
+                  options = [ "--edit" ];
+                };
+                nixfmt = {
+                  command = pkgs.lib.getExe pkgs.nixfmt;
+                  includes = [ "*.nix" ];
+                };
+                shellcheck = {
+                  command = pkgs.lib.getExe pkgs.shellcheck;
+                  includes = shellFiles;
+                };
+                shfmt = {
+                  command = pkgs.lib.getExe pkgs.shfmt;
+                  includes = shellFiles;
+                  options = [ "-w" ];
+                };
+              };
+              excludes = [
+                "*.lock"
+                "*.diff"
+                "*.patch"
+                "package-lock.json"
+                "go.mod"
+                "go.sum"
+                ".gitattributes"
+                ".gitignore"
+                ".gitmodules"
+                ".hgignore"
+                ".svnignore"
+                "LICENSE"
+                "*.png"
+                "*.jpg"
+                "*.zip"
+                "*.touchosc"
+                "*.pdf"
+                "*.svg"
+                "*.ico"
+                "*.webp"
+                "*.gif"
+              ];
+            };
           };
         in
         {
-          formatter = treefmtEval.config.build.wrapper;
+          inherit formatter;
           checks = {
-            formatting = treefmtEval.config.build.check self;
+            formatting = formatter.check self;
             package = hvaderibio;
             picker-model =
               pkgs.runCommand "picker-model-check"
