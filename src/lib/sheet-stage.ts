@@ -1,3 +1,5 @@
+import { is_keyboard_navigation } from "#lib/input-modality.js";
+
 // The page behind a phone's sheet steps back as the sheet rises, the way
 // iOS stacks a sheet over what it came from: it shrinks a little towards
 // the top of the screen and drops, its corners round, and black shows
@@ -52,7 +54,7 @@ const scroll_when_free = (frames = 60) => {
     requestAnimationFrame(() => scroll_when_free(frames - 1));
     return;
   }
-  scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  scrollTo({ top: 0, behavior: is_keyboard_navigation() || matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
 };
 
 // Only scale and translate move, which the phone hands to its GPU. The
@@ -72,7 +74,7 @@ const set = (progress: number) => {
 /** The sheet has opened: step the page back over `ms`. */
 export function push_stage(ms = 500) {
   const el = document.querySelector<HTMLElement>("[data-sheet-stage]");
-  if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!el || is_keyboard_navigation() || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   generation++;
   if (!stage) {
     stage = { el };
@@ -117,6 +119,7 @@ const let_go = (el: HTMLElement) => {
 /** The sheet is going: bring the page back over `ms`, then let it go. */
 export function release_stage(ms = 300) {
   if (!stage) return;
+  if (is_keyboard_navigation()) return drop_stage();
   const { el } = stage;
   const mine = ++generation;
   el.style.transition = transition(ms);

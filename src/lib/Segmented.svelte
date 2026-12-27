@@ -20,7 +20,7 @@
   // Miðvikudag takes the room a short one does not need, and the four days
   // fit across a 320px phone's sheet.
   const label_class =
-    "flex-auto rounded-lg px-1.5 py-2 text-center text-sm leading-4 font-medium whitespace-nowrap max-[22.5rem]:px-1 max-[22.5rem]:text-[13px]";
+    "flex-auto rounded-lg px-1.5 py-2 text-center text-sm leading-4 font-medium whitespace-nowrap @max-[16rem]:grid @max-[16rem]:place-items-center @max-[16rem]:whitespace-normal @max-[16rem]:wrap-anywhere max-[22.5rem]:px-1 max-[22.5rem]:text-[13px]";
   const active_fill = "bg-pick-accent text-pick-on-accent";
 
   let row: HTMLDivElement | undefined = $state();
@@ -55,15 +55,16 @@
     }
     const right = row.offsetWidth - button.offsetLeft - button.offsetWidth;
     glide = !is_keyboard_navigation();
-    clip = `inset(0 ${right}px 0 ${button.offsetLeft}px round 8px)`;
+    const bottom = row.offsetHeight - button.offsetTop - button.offsetHeight;
+    clip = `inset(${button.offsetTop}px ${right}px ${bottom}px ${button.offsetLeft}px round 8px)`;
     if (!animate) requestAnimationFrame(() => (animate = true));
   });
 </script>
 
 <!-- A radio group: one tab stop, on the chosen item, and the arrow keys move
      the choice (radio-group.ts). -->
-<div class="bg-pick-ink/[0.06] rounded-[14px] p-1.5">
-  <div bind:this={row} role="radiogroup" aria-label={label} class="relative flex">
+<div class="bg-pick-ink/[0.06] @container rounded-[14px] p-1.5">
+  <div bind:this={row} role="radiogroup" aria-label={label} class="relative flex @max-[16rem]:grid @max-[16rem]:grid-cols-2">
     {#each items as item, i (item.value)}
       {const active = $derived(item.value === selected)}
       <!-- The button answers touches 8px above and below what it draws, so
@@ -76,7 +77,7 @@
         tabindex={active ? 0 : -1}
         onkeydown={(event) => on_radio_keydown(event, values, onSelect)}
         onclick={() => onSelect(item.value)}
-        class="relative select-none [transition:color_150ms_ease,scale_150ms_cubic-bezier(0.23,1,0.32,1)] before:absolute before:inset-x-0 before:-inset-y-2 active:scale-[0.97] motion-reduce:active:scale-100 {label_class} {active &&
+        class="relative select-none [transition:color_150ms_ease,scale_150ms_cubic-bezier(0.23,1,0.32,1)] before:absolute before:inset-x-0 before:-inset-y-2 active:scale-[0.97] motion-reduce:active:scale-100 @max-[16rem]:before:inset-y-0 {label_class} {active &&
         !clip
           ? active_fill
           : 'text-pick-ink/60 hover:text-pick-ink'}">
@@ -90,7 +91,7 @@
          frame) the chosen button paints its own fill instead. -->
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute inset-0 flex {active_fill} {animate && glide
+      class="pointer-events-none absolute inset-0 flex @max-[16rem]:grid @max-[16rem]:grid-cols-2 {active_fill} {animate && glide
         ? 'ease-glide transition-[clip-path] duration-250 motion-reduce:transition-none'
         : ''}"
       style:clip-path={clip}

@@ -18,6 +18,7 @@ export const load = async () => {
   const prerendered = get_programme_movies(entries, "0", get_cinemas_for_choice(DEFAULT_CINEMA_CHOICE, cinema_options), built_at);
 
   return {
+    built_at: built_at.toISOString(),
     movies: entries,
     cinema_options,
     prerendered: prerendered.map(({ id }) => id),

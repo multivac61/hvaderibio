@@ -463,6 +463,9 @@ test("a sheet let go to close never stands still on its way down", async ({ page
   await expect(page.getByRole("status")).toHaveText(/myndir?$/);
   await page.locator("#select-cinemas").tap();
   const sheet = page.getByRole("dialog");
+  // Before the entrance starts there are no animations either. Wait for
+  // the handle to reach the viewport before measuring the resting sheet.
+  await expect(sheet.getByRole("heading")).toBeInViewport();
   await expect.poll(() => sheet.evaluate((el) => el.getAnimations().length)).toBe(0);
   await sheet.evaluate((el) => {
     const record = window as unknown as { on_release?: { transform: string; transition: string } };

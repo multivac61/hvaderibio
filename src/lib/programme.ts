@@ -1,6 +1,6 @@
 import { movie_path_segment } from "#lib/movie-path.js";
 import type { Movie, Showtime } from "#lib/schemas.js";
-import { get_visible_showtimes, is_visible_time, unique_showtimes } from "#lib/showtimes.js";
+import { unique_showtimes, visible_time_filter } from "#lib/showtimes.js";
 import { get_youtube_id } from "#lib/video.js";
 
 export type CinemaProgramme = Readonly<{
@@ -51,24 +51,35 @@ export const get_programme_movies = (
   selectedDay: string,
   selectedCinemas: readonly string[],
   now: Date
-) =>
-  entries
-    .map((entry) => ({
-      entry,
-      count: selectedCinemas.reduce(
-        (n, cinema) => n + (entry.times[cinema] ?? []).filter((time) => is_visible_time(time, selectedDay, now)).length,
-        0
-      ),
-    }))
+) => {
+  const visible = visible_time_filter(selectedDay, now);
+  return entries
+    .map((entry) => {
+      let count = 0;
+      for (const cinema of selectedCinemas) {
+        for (const time of entry.times[cinema] ?? []) {
+          if (visible(time)) count++;
+        }
+      }
+      return { entry, count };
+    })
     .filter(({ count }) => count > 0)
     .sort((a, b) => b.count - a.count)
     .map(({ entry }) => entry);
+};
 
-export const get_movie_programme = (movie: Movie, selectedDay: string, selectedCinemas: readonly string[], now: Date): CinemaProgramme[] =>
-  [...showtimes_by_cinema(movie)]
+export const get_movie_programme = (
+  movie: Movie,
+  selectedDay: string,
+  selectedCinemas: readonly string[],
+  now: Date
+): CinemaProgramme[] => {
+  const visible = visible_time_filter(selectedDay, now);
+  return [...showtimes_by_cinema(movie)]
     .filter(([cinema]) => selectedCinemas.includes(cinema))
-    .map(([cinema, showtimes]) => ({ cinema, showtimes: get_visible_showtimes(showtimes, selectedDay, now) }))
+    .map(([cinema, showtimes]) => ({ cinema, showtimes: unique_showtimes(showtimes).filter(({ time }) => visible(time)) }))
     .filter(({ showtimes }) => showtimes.length > 0);
+};
 
 /**
  * How many posters lead the grid with high fetch priority. Only the first

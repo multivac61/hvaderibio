@@ -71,7 +71,7 @@ test("desktop: the panel ends its close see-through", async ({ browser, baseURL 
   await page.locator("#select-cinemas-desktop").click();
   const panel = page.locator(".programme-panel");
   await expect.poll(() => panel.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
-  await page.keyboard.press("Escape");
+  await panel.locator("[data-panel-phrase]").click();
   // Where the close lands, without waiting for it to get there.
   const end = await panel.evaluate((el: HTMLElement) => {
     if (!el.hasAttribute("data-ending-style")) return null;
@@ -95,7 +95,7 @@ test("desktop: the panel's caret turns between the pill's and its own", async ({
   const caret = panel.locator("[data-panel-phrase] svg").last();
   await expect.poll(() => panel.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
   expect(await caret.evaluate((el) => getComputedStyle(el).rotate)).toBe("180deg");
-  await page.keyboard.press("Escape");
+  await panel.locator("[data-panel-phrase]").click();
   // Where the close lands, without waiting for it to get there.
   const end = await caret.evaluate((el: SVGElement) => {
     if (!el.closest("[data-ending-style]")) return null;
@@ -358,6 +358,22 @@ test("phone: the bottom edge stays solid under the glass sheet while it rises", 
       observer.disconnect();
     }).observe(document.body, { childList: true, subtree: true });
   });
-  await page.keyboard.press("Escape");
+  // Escape dismisses immediately. A tap outside exercises the sliding exit.
+  await page.touchscreen.tap(10, 10);
   await expect.poll(() => page.evaluate(() => (window as unknown as { sheet_when_floor_left?: boolean }).sheet_when_floor_left)).toBe(true);
 });
+
+for (const width of [320, 390]) {
+  test(`phone: enlarged text keeps every day reachable at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await open_home(page, new Date("2026-10-04T09:00:00Z"));
+    await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+    await page.locator("#select-cinemas").tap();
+    const row = page.getByRole("radiogroup", { name: "Veldu dag" });
+    await expect(row).toBeVisible();
+    expect(await row.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    const last = row.getByRole("radio").last();
+    await last.tap();
+    await expect(last).toBeChecked();
+  });
+}

@@ -9,6 +9,7 @@
   import { DEFAULT_CINEMA_CHOICE, get_cinemas_for_choice, selection } from "#lib/selection.svelte.js";
   import ProgrammeControls from "#lib/ProgrammeControls.svelte";
   import FloatingControls from "#lib/FloatingControls.svelte";
+  import EmptyProgramme from "#lib/EmptyProgramme.svelte";
   import MoviePosterCard from "#lib/MoviePosterCard.svelte";
   import { poster_tilt } from "#lib/PosterTilt.svelte";
   import PageMeta from "#lib/PageMeta.svelte";
@@ -167,10 +168,11 @@
   </p>
 
   {#if filtered_cinemas_showtimes.length === 0}
-    <div class="fade-in flex flex-col items-center justify-center py-16 text-center">
-      <p class="text-lg text-neutral-400">Engar sýningar fundust</p>
-      <p class="mt-1 text-sm text-neutral-400">Prófaðu að velja annan dag eða kvikmyndahús</p>
-    </div>
+    <EmptyProgramme
+      {movies}
+      cinemas={selected_cinemas}
+      all={get_cinemas_for_choice("Öll", cinema_options)}
+      now={now ?? new Date(data.built_at)} />
   {:else}
     <!-- 8.5rem keeps two posters to a row down to a 320px screen, and a
            third from squeezing in on the widest phones (440px). -->
@@ -191,7 +193,7 @@
 <footer class="mt-10 mb-24 text-center text-sm sm:hidden">
   <a
     href={resolve("/um")}
-    class="inline-block rounded-md px-3 py-2 text-neutral-400 transition-[color,scale] duration-150 ease-out hover:text-white active:scale-[0.97] active:text-white motion-reduce:active:scale-100">
+    class="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-neutral-400 transition-[color,scale] duration-150 ease-out select-none hover:text-white active:scale-[0.97] active:text-white motion-reduce:active:scale-100">
     Um síðuna
   </a>
 </footer>
